@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import { getAdminClient } from '@/lib/admin-supabase'
 import { placeLabel, fmtPrice, seenLabel } from '@/lib/listing-format'
-import { HideListingButton, ResolveRequestButton } from '@/components/admin/ListingAdminButtons'
-import type { ExternalListing, ListingRequest } from '@/types/listing'
+import { HideListingButton, ResolveRequestButton, ResolveLeadButton } from '@/components/admin/ListingAdminButtons'
+import type { ExternalListing, ListingRequest, SellerLead } from '@/types/listing'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,14 +12,16 @@ type RequestRow = ListingRequest & {
 
 export default async function AdminMarketplace() {
   const supabase = getAdminClient()
-  const [listingsRes, requestsRes] = await Promise.all([
+  const [listingsRes, requestsRes, leadsRes] = await Promise.all([
     supabase.from('external_listings').select('*').order('last_seen_at', { ascending: false }).limit(500),
     supabase
       .from('listing_requests')
       .select('*, external_listings(source_id, source_url, year, model, status)')
       .eq('resolved', false)
       .order('created_at', { ascending: false }),
+    supabase.from('seller_leads').select('*').eq('resolved', false).order('created_at', { ascending: false }),
   ])
+  const leads = (leadsRes.data ?? []) as SellerLead[]
   const listings = (listingsRes.data ?? []) as ExternalListing[]
   const requests = (requestsRes.data ?? []) as RequestRow[]
 
@@ -81,6 +83,35 @@ export default async function AdminMarketplace() {
             ))}
             {requests.length === 0 && (
               <tr><td colSpan={5} className="mono" style={{ color: 'var(--muted)' }}>No open requests</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 className="mono admin-form-section-title">&ldquo;List yours free&rdquo; submissions ({leads.length} open)</h2>
+      <div className="admin-table-wrap" style={{ marginBottom: 48 }}>
+        <table className="admin-table">
+          <thead>
+            <tr><th>Received</th><th>Truck</th><th>From</th><th>Notes</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            {leads.map(l => (
+              <tr key={l.id}>
+                <td className="mono">{seenLabel(l.created_at)}</td>
+                <td>
+                  <div className="admin-listing-title display">{[l.year, l.model].filter(Boolean).join(' ') || '—'}</div>
+                  <div className="admin-listing-sub mono">{[l.state, l.price].filter(Boolean).join(' · ')}</div>
+                </td>
+                <td>
+                  <div>{l.name}</div>
+                  <div className="admin-listing-sub mono">{l.contact}</div>
+                </td>
+                <td style={{ maxWidth: 360 }}>{l.notes ?? '—'}</td>
+                <td><ResolveLeadButton id={l.id} /></td>
+              </tr>
+            ))}
+            {leads.length === 0 && (
+              <tr><td colSpan={5} className="mono" style={{ color: 'var(--muted)' }}>No open submissions</td></tr>
             )}
           </tbody>
         </table>

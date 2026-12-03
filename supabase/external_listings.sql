@@ -54,3 +54,19 @@ create table if not exists listing_requests (
 );
 
 alter table listing_requests enable row level security;   -- no public policies: service role only
+
+-- "List yours free" submissions from the homepage (service role only)
+create table if not exists seller_leads (
+  id          uuid        primary key default gen_random_uuid(),
+  year        text,
+  model       text,
+  state       text,
+  price       text,
+  name        text        not null,
+  contact     text        not null,
+  notes       text,
+  resolved    boolean     not null default false,
+  created_at  timestamptz not null default now()
+);
+
+alter table seller_leads enable row level security;

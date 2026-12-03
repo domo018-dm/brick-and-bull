@@ -206,3 +206,18 @@ export async function resolveRequestAction(
     return { error: (e as Error).message }
   }
 }
+
+export async function resolveLeadAction(
+  id: string,
+): Promise<{ error: string } | { success: true }> {
+  try {
+    await requireAdmin()
+    const supabase = getAdminClient()
+    const { error } = await supabase.from('seller_leads').update({ resolved: true }).eq('id', id)
+    if (error) return { error: error.message }
+    revalidatePath('/admin/marketplace')
+    return { success: true }
+  } catch (e) {
+    return { error: (e as Error).message }
+  }
+}

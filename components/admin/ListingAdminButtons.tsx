@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { setListingHiddenAction, resolveRequestAction } from '@/lib/actions'
+import { setListingHiddenAction, resolveRequestAction, resolveLeadAction } from '@/lib/actions'
 
 type Result = { error: string } | { success: true }
 
@@ -41,6 +41,18 @@ export function ResolveRequestButton({ id }: { id: string }) {
   return (
     <div style={{ opacity: isPending ? 0.5 : 1 }}>
       <button className="admin-status-btn" onClick={() => run(() => resolveRequestAction(id))}>
+        Mark done
+      </button>
+      {err && <p className="mono" style={{ color: 'var(--accent-deep)', fontSize: 11, marginTop: 4 }}>{err}</p>}
+    </div>
+  )
+}
+
+export function ResolveLeadButton({ id }: { id: string }) {
+  const { isPending, err, run } = useAction()
+  return (
+    <div style={{ opacity: isPending ? 0.5 : 1 }}>
+      <button className="admin-status-btn" onClick={() => run(() => resolveLeadAction(id))}>
         Mark done
       </button>
       {err && <p className="mono" style={{ color: 'var(--accent-deep)', fontSize: 11, marginTop: 4 }}>{err}</p>}

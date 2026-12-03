@@ -1,13 +1,12 @@
-const STATS = [
-  ['3', 'YEARS IN BUSINESS'],
-  ['200+', 'TRUCKS SOLD'],
-  ['80–97', 'F-SERIES ONLY'],
-] as const
-
-export function StatsStrip() {
+export function StatsStrip({ count }: { count: number }) {
+  const stats = [
+    [String(count), count === 1 ? 'TRUCK LISTED NOW' : 'TRUCKS LISTED NOW'],
+    ['DAILY', 'FRESH FROM MARKETPLACE'],
+    ['80–97', 'F-SERIES ONLY'],
+  ]
   return (
     <section className="stats-strip">
-      {STATS.map(([n, l], i) => (
+      {stats.map(([n, l], i) => (
         <div key={i} className="stat-cell">
           <div className="stat-n">{n}</div>
           <div className="stat-l">{l}</div>

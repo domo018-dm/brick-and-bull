@@ -12,14 +12,14 @@ export function Nav() {
           <span className="logo-mark">B&amp;B</span>
           <span className="logo-stack">
             <span className="logo-word">BRICK <span className="amp">&amp;</span> BULL</span>
-            <span className="logo-sub">F-SERIES SPECIALISTS · EST. 2023</span>
+            <span className="logo-sub">1980–1997 F-SERIES FINDER</span>
           </span>
         </a>
         <div className="nav-links">
-          <a href="#inventory">Inventory <em>{saved.size || ''}</em></a>
+          <a href="#inventory">Trucks</a>
           <a href="#eras">The Eras</a>
-          <a href="#process">The Process</a>
-          <a href="#sell">Sell Yours</a>
+          <a href="#process">How It Works</a>
+          <a href="#sell">List Yours Free</a>
           <a href="#contact">Contact</a>
         </div>
         <div className="nav-tools">

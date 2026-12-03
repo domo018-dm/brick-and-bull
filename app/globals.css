@@ -255,7 +255,7 @@ button{font-family:inherit;cursor:pointer}
 
 /* ── Eras */
 .eras{background:var(--bg-2);max-width:none;padding:96px max(48px,calc(50vw - var(--maxw)/2 + 48px))}
-.era-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;
+.era-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
   border:1px solid var(--line);background:var(--line);margin-bottom:32px}
 .era-tab{appearance:none;border:0;background:var(--bg);text-align:left;padding:22px 24px;
   display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:.15s;position:relative}
@@ -659,3 +659,5 @@ button{font-family:inherit;cursor:pointer}
   .filter-bar--selects{padding-top:0}
   .claim-form .field-row{grid-template-columns:1fr}
 }
+.hero-empty .tcard-body{gap:8px}
+@media (max-width: 720px){ .era-tabs{grid-template-columns:1fr} }

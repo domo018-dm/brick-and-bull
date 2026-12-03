@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import type { Truck } from '@/types/truck'
+import type { ExternalListing } from '@/types/listing'
+import { eraForYear, type Era } from '@/lib/listing-format'
 import { Hatched } from './Hatched'
 import { TruckSilhouette } from './TruckSilhouette'
 
@@ -26,35 +27,47 @@ const ERA_DATA = [
     blurb: 'Squared-off, dual-rectangular grille and the introduction of fuel injection across the board. The first F-series that feels modern to drive.',
     points: [
       ['Front', 'Vertical-bar grille, flush composite headlamps'],
-      ['Notable', 'EFI 5.0/5.8 V8s and the 7.3L IDI Turbo (1993)'],
+      ['Notable', 'EFI 5.0/5.8 V8s and the 7.3L IDI diesel (1988)'],
       ['Sweet spot', "'89–'91 F-250 4×4 with the ZF 5-speed"],
+    ] as [string, string][],
+  },
+  {
+    id: 'ninth' as const,
+    label: "'92–'97",
+    years: '1992 – 1997',
+    name: 'Ninth generation',
+    blurb: 'Rounder nose, nicer cab, same tough frame underneath. The last of the old-school F-Series before the 1997 redesign — heavy-duty F-250s and F-350s carried on through 1997.',
+    points: [
+      ['Front', 'Aero grille and composite headlamps, sloped hood'],
+      ['Notable', '7.3L IDI Turbo (1993) and the 7.3L Power Stroke (mid-1994)'],
+      ['Sweet spot', "'95–'97 F-250/F-350 Power Stroke"],
     ] as [string, string][],
   },
 ]
 
 interface Props {
-  trucks: Truck[]
+  listings: ExternalListing[]
 }
 
-export function Eras({ trucks }: Props) {
-  const [activeId, setActiveId] = useState<'bull' | 'brick'>('brick')
+export function Eras({ listings }: Props) {
+  const [activeId, setActiveId] = useState<Era>('brick')
   const era = ERA_DATA.find(e => e.id === activeId)!
 
-  const countFor = (id: string) =>
-    trucks.filter(t => t.era === id && t.status !== 'sold').length
+  const countFor = (id: Era) =>
+    listings.filter(l => eraForYear(l.year) === id).length
 
   return (
     <section id="eras" className="section eras">
       <header className="section-head">
         <div className="section-head-l">
           <div className="kicker"><span className="kicker-rule" />03 · KNOW YOUR ERA</div>
-          <h2 className="section-h display">Two front ends.<br />The whole story.</h2>
+          <h2 className="section-h display">Three front ends.<br />One tough truck.</h2>
         </div>
         <div className="section-head-r">
           <p className="section-lede">
-            People throw &ldquo;old Ford&rdquo; around like one truck. They aren&apos;t. The Bullnose and
-            Bricknose share a chassis but drive, rust, and patina differently — and that&apos;s
-            the whole reason we picked these two and stopped there.
+            People throw &ldquo;old Ford&rdquo; around like one truck. They aren&apos;t. Bullnose,
+            Bricknose, and the &apos;92–&apos;97s share a lineage but drive, rust, and wear differently.
+            Know which one you&apos;re looking at before you message a seller.
           </p>
         </div>
       </header>
@@ -68,7 +81,7 @@ export function Eras({ trucks }: Props) {
           >
             <span className="era-tab-label">{e.label}</span>
             <span className="era-tab-years">{e.years}</span>
-            <span className="era-tab-count">{countFor(e.id)} in stock</span>
+            <span className="era-tab-count">{countFor(e.id)} listed</span>
           </button>
         ))}
       </div>
@@ -77,7 +90,7 @@ export function Eras({ trucks }: Props) {
         <div className="era-panel-l">
           <Hatched>
             <div className="era-portrait">
-              <TruckSilhouette era={era.id} style={{ width: '85%', color: 'var(--fg)' }} />
+              <TruckSilhouette era={era.id === 'bull' ? 'bull' : 'brick'} style={{ width: '85%', color: 'var(--fg)' }} />
             </div>
             <div className="era-meta">
               <span className="mono">GEN · {era.name.toUpperCase()}</span>
@@ -88,7 +101,7 @@ export function Eras({ trucks }: Props) {
         <div className="era-panel-r">
           <div className="era-name">
             <span className="mono">{era.years}</span>
-            <h3 className="era-title display">The {era.label.toLowerCase()}</h3>
+            <h3 className="era-title display">{era.id === 'ninth' ? era.name : `The ${era.label.toLowerCase()}`}</h3>
           </div>
           <p className="era-blurb">{era.blurb}</p>
           <dl className="era-points">
@@ -97,7 +110,7 @@ export function Eras({ trucks }: Props) {
             ))}
           </dl>
           <a className="btn btn-ghost" href="#inventory">
-            View {countFor(era.id)} {era.label.toLowerCase()} trucks <span className="arr">→</span>
+            View {countFor(era.id)} {era.id === 'ninth' ? "'92–'97" : era.label.toLowerCase()} trucks <span className="arr">→</span>
           </a>
         </div>
       </div>

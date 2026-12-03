@@ -42,3 +42,16 @@ export interface ListingRequest {
   resolved: boolean
   created_at: string
 }
+
+export interface SellerLead {
+  id: string
+  year: string | null
+  model: string | null
+  state: string | null
+  price: string | null
+  name: string
+  contact: string
+  notes: string | null
+  resolved: boolean
+  created_at: string
+}

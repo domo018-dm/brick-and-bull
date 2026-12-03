@@ -63,6 +63,7 @@ type Item = {
   state: string | null
   era: Era
   status: string
+  added: number
 } & ({ kind: 'own'; truck: Truck } | { kind: 'ext'; listing: ExternalListing })
 
 function fromTruck(t: Truck): Item {
@@ -75,6 +76,7 @@ function fromTruck(t: Truck): Item {
     state: state && /^[A-Z]{2}$/.test(state) ? state : null,
     era: t.era,
     status: t.status,
+    added: Date.parse(t.created_at),
   }
 }
 
@@ -85,6 +87,7 @@ function fromListing(l: ExternalListing): Item {
     drive: l.drive, fuel: l.fuel, state: l.state,
     era: eraForYear(l.year),
     status: 'available', // active and "may be sold" both count as on the market
+    added: Date.parse(l.first_seen_at),
   }
 }
 
@@ -116,7 +119,7 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
   const [yearMin, setYearMin] = useState(1980)
   const [yearMax, setYearMax] = useState(1997)
   const [maxPrice, setMaxPrice] = useState(0)
-  const [sort, setSort] = useState('newest')
+  const [sort, setSort] = useState('recent')
 
   // Our own trucks first, then marketplace finds (stable sort keeps that order within ties)
   const items = useMemo(
@@ -141,6 +144,7 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
       ((yearMin === 1980 && yearMax === 1997) || (i.year >= yearMin && i.year <= yearMax)) &&
       (maxPrice === 0 || (i.price !== null && i.price <= maxPrice))
     )
+    if (sort === 'recent') r = [...r].sort(by(i => i.added, -1))
     if (sort === 'newest') r = [...r].sort(by(i => i.year, -1))
     if (sort === 'oldest') r = [...r].sort(by(i => i.year, 1))
     if (sort === 'price-lo') r = [...r].sort(by(i => i.price, 1))
@@ -155,6 +159,7 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
   }
 
   const extCount = filtered.filter(i => i.kind === 'ext').length
+  const hasOwn = initialTrucks.length > 0
 
   const now = new Date().toLocaleDateString('en-US', {
     day: '2-digit', month: 'short', year: 'numeric',
@@ -164,30 +169,29 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
     <section id="inventory" className="section inventory">
       <header className="section-head">
         <div className="section-head-l">
-          <div className="kicker"><span className="kicker-rule" />02 · CURRENT INVENTORY</div>
-          <h2 className="section-h display">On the lot, today.</h2>
+          <div className="kicker"><span className="kicker-rule" />02 · THE DAILY FINDS</div>
+          <h2 className="section-h display">For sale, right now.</h2>
         </div>
         <div className="section-head-r">
           <p className="section-lede">
-            Every truck runs, drives, and stops before it wears our badge.
-            Reserve with a refundable deposit; we hold for 7 days.
-            {externalListings.length > 0 && (
-              <> Trucks marked <b>Found on Marketplace</b> are private sales on Facebook — we haven&apos;t
-              inspected them, and you deal with the seller directly.</>
-            )}
+            Every truck here is listed by its owner on Facebook Marketplace. We find them and sort
+            them; we don&apos;t inspect or sell them. Click through to see the full listing and
+            message the seller directly.
           </p>
         </div>
       </header>
 
       <div className="filter-bar">
-        {externalListings.length > 0 && (
+        {hasOwn && (
           <FilterGroup label="Source" value={source} onChange={setSource} options={SOURCE_OPTIONS} />
         )}
         <FilterGroup label="Era" value={era} onChange={setEra} options={ERA_OPTIONS} />
         <FilterGroup label="Model" value={model} onChange={setModel} options={MODEL_OPTIONS} />
         <FilterGroup label="Drive" value={drive} onChange={setDrive} options={DRIVE_OPTIONS} />
         <FilterGroup label="Fuel" value={fuel} onChange={setFuel} options={FUEL_OPTIONS} />
-        <FilterGroup label="Status" value={status} onChange={setStatus} options={STATUS_OPTIONS} />
+        {hasOwn && (
+          <FilterGroup label="Status" value={status} onChange={setStatus} options={STATUS_OPTIONS} />
+        )}
       </div>
       <div className="filter-bar filter-bar--selects">
         <label className="sort-select">
@@ -221,11 +225,12 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
         <label className="sort-select">
           <span>Sort</span>
           <select value={sort} onChange={e => setSort(e.target.value)}>
+            <option value="recent">Recently found</option>
             <option value="newest">Newest year</option>
             <option value="oldest">Oldest year</option>
             <option value="price-lo">Price · low to high</option>
             <option value="price-hi">Price · high to low</option>
-            <option value="miles">Lowest mileage</option>
+            {hasOwn && <option value="miles">Lowest mileage</option>}
           </select>
         </label>
       </div>
@@ -233,7 +238,7 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
       <div className="results-meta">
         <span>
           <b>{filtered.length}</b> of {items.length} trucks
-          {extCount > 0 && <> · {extCount} found on Marketplace</>}
+          {hasOwn && extCount > 0 && <> · {extCount} found on Marketplace</>}
         </span>
         <span className="mono">UPDATED {now}</span>
       </div>
@@ -249,7 +254,12 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
         ) : (
           <MarketplaceCard key={i.key} listing={i.listing} />
         ))}
-        {filtered.length === 0 && (
+        {items.length === 0 && (
+          <div className="empty">
+            The first finds land soon — the daily Marketplace search is running. Check back tomorrow.
+          </div>
+        )}
+        {items.length > 0 && filtered.length === 0 && (
           <div className="empty">
             No trucks match those filters.{' '}
             <button onClick={clearFilters}>Clear filters</button>
@@ -257,11 +267,6 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
         )}
       </div>
 
-      <div className="see-all">
-        <a className="btn btn-ghost" href="#all">
-          See full inventory archive (200+) <span className="arr">→</span>
-        </a>
-      </div>
     </section>
   )
 }

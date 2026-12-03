@@ -221,3 +221,91 @@ export async function resolveLeadAction(
     return { error: (e as Error).message }
   }
 }
+
+// ── Community moderation ──────────────────────────────────────────────────────
+
+const COMMUNITY_TABLES = {
+  thread: 'threads',
+  post: 'posts',
+  listing_comment: 'listing_comments',
+  member_truck: 'member_trucks',
+} as const
+
+type CommunityTarget = keyof typeof COMMUNITY_TABLES
+
+export async function hideContentAction(
+  type: CommunityTarget,
+  id: string,
+  hidden: boolean,
+): Promise<{ error: string } | { success: true }> {
+  try {
+    await requireAdmin()
+    const table = COMMUNITY_TABLES[type]
+    if (!table) return { error: 'Unknown content type' }
+    const { error } = await getAdminClient().from(table).update({ hidden }).eq('id', id)
+    if (error) return { error: error.message }
+    revalidatePath('/', 'layout')
+    return { success: true }
+  } catch (e) {
+    return { error: (e as Error).message }
+  }
+}
+
+export async function banUserAction(
+  userId: string,
+  banned: boolean,
+): Promise<{ error: string } | { success: true }> {
+  try {
+    await requireAdmin()
+    const { error } = await getAdminClient().from('profiles').update({ banned }).eq('id', userId)
+    if (error) return { error: error.message }
+    revalidatePath('/admin/community')
+    return { success: true }
+  } catch (e) {
+    return { error: (e as Error).message }
+  }
+}
+
+export async function resolveReportAction(id: string): Promise<{ error: string } | { success: true }> {
+  try {
+    await requireAdmin()
+    const { error } = await getAdminClient().from('reports').update({ resolved: true }).eq('id', id)
+    if (error) return { error: error.message }
+    revalidatePath('/admin/community')
+    return { success: true }
+  } catch (e) {
+    return { error: (e as Error).message }
+  }
+}
+
+export async function pinThreadAction(id: string, pinned: boolean): Promise<{ error: string } | { success: true }> {
+  try {
+    await requireAdmin()
+    const { error } = await getAdminClient().from('threads').update({ pinned }).eq('id', id)
+    if (error) return { error: error.message }
+    revalidatePath('/', 'layout')
+    return { success: true }
+  } catch (e) {
+    return { error: (e as Error).message }
+  }
+}
+
+export async function featureTruckAction(
+  type: 'member_truck' | 'listing',
+  id: string,
+  blurb: string,
+): Promise<{ error: string } | { success: true }> {
+  try {
+    await requireAdmin()
+    const { error } = await getAdminClient()
+      .from('featured_trucks')
+      .insert({ target_type: type, target_id: id, blurb: blurb.trim().slice(0, 500) || null })
+    if (error) return { error: error.message }
+    revalidatePath('/')
+    revalidatePath('/community')
+    revalidatePath('/admin/community')
+    return { success: true }
+  } catch (e) {
+    return { error: (e as Error).message }
+  }
+}

@@ -16,19 +16,19 @@ export function Footer() {
         <div className="footer-cols">
           <div className="footer-col">
             <h4>Browse</h4>
-            <a href="#inventory">All trucks</a>
-            <a href="#inventory">Bullnose &apos;80–&apos;86</a>
-            <a href="#inventory">Bricknose &apos;87–&apos;91</a>
-            <a href="#inventory">&apos;92–&apos;97</a>
+            <a href="/#inventory">All trucks</a>
+            <a href="/#inventory">Bullnose &apos;80–&apos;86</a>
+            <a href="/#inventory">Bricknose &apos;87–&apos;91</a>
+            <a href="/#inventory">&apos;92–&apos;97</a>
           </div>
           <div className="footer-col">
             <h4>Company</h4>
-            <a href="#process">How it works</a>
-            <a href="#sell">List yours free</a>
+            <a href="/#process">How it works</a>
+            <a href="/#sell">List yours free</a>
           </div>
           <div className="footer-col">
             <h4>Resources</h4>
-            <a href="#eras">Era guide</a>
+            <a href="/#eras">Era guide</a>
           </div>
           <div className="footer-col">
             <h4>Contact</h4>

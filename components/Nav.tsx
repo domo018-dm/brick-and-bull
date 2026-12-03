@@ -1,9 +1,20 @@
 'use client'
 
-import { useSaved } from '@/context/SavedContext'
+import { useEffect, useState } from 'react'
+import { getBrowserSupabase } from '@/lib/supabase-browser'
 
 export function Nav() {
-  const { saved } = useSaved()
+  // null = not signed in; '' = signed in without a display name yet
+  const [member, setMember] = useState<string | null>(null)
+
+  useEffect(() => {
+    const supabase = getBrowserSupabase()
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return
+      const { data: p } = await supabase.from('profiles').select('display_name').eq('id', data.user.id).maybeSingle()
+      setMember(p?.display_name ?? '')
+    })
+  }, [])
 
   return (
     <nav className="nav">
@@ -16,17 +27,15 @@ export function Nav() {
           </span>
         </a>
         <div className="nav-links">
-          <a href="#inventory">Trucks</a>
-          <a href="#eras">The Eras</a>
-          <a href="#process">How It Works</a>
-          <a href="#sell">List Yours Free</a>
-          <a href="#contact">Contact</a>
+          <a href="/#inventory">Trucks</a>
+          <a href="/community">Community</a>
+          <a href="/#eras">The Eras</a>
+          <a href="/#sell">List Yours Free</a>
+          <a href="/#contact">Contact</a>
         </div>
         <div className="nav-tools">
-          <button className="ghost-btn" aria-label="Search">SEARCH</button>
-          {saved.size > 0 && (
-            <button className="ghost-btn">SAVED <em>{saved.size}</em></button>
-          )}
+          <a className="ghost-btn nav-community" href="/community">COMMUNITY</a>
+          <a className="ghost-btn" href="/account">{member ? member.toUpperCase() : member === '' ? 'ACCOUNT' : 'SIGN IN'}</a>
         </div>
       </div>
     </nav>

@@ -30,7 +30,7 @@ export function Process() {
     <section id="process" className="section process">
       <header className="section-head">
         <div className="section-head-l">
-          <div className="kicker"><span className="kicker-rule" />04 · HOW IT WORKS</div>
+          <div className="kicker"><span className="kicker-rule" />05 · HOW IT WORKS</div>
           <h2 className="section-h display">Marketplace,<br />minus the scrolling.</h2>
         </div>
         <div className="section-head-r">

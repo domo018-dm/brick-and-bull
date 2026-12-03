@@ -60,7 +60,7 @@ export function Eras({ listings }: Props) {
     <section id="eras" className="section eras">
       <header className="section-head">
         <div className="section-head-l">
-          <div className="kicker"><span className="kicker-rule" />03 · KNOW YOUR ERA</div>
+          <div className="kicker"><span className="kicker-rule" />04 · KNOW YOUR ERA</div>
           <h2 className="section-h display">Three front ends.<br />One tough truck.</h2>
         </div>
         <div className="section-head-r">

@@ -12,6 +12,14 @@ import { Hatched } from '@/components/Hatched'
 import { TruckSilhouette } from '@/components/TruckSilhouette'
 import { ListingClaim } from '@/components/ListingClaim'
 import { Footer } from '@/components/Footer'
+import { getListingComments, getFlair } from '@/lib/community'
+import { getViewer } from '@/lib/auth'
+import { commentOnListingAction } from '@/lib/community-actions'
+import { AuthorLine } from '@/components/community/AuthorLine'
+import { RichText } from '@/components/community/RichText'
+import { PostBox } from '@/components/community/PostBox'
+import { PostActions } from '@/components/community/PostActions'
+import { JoinPrompt } from '@/components/community/JoinPrompt'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,6 +42,9 @@ export default async function MarketplaceListingPage({ params }: Props) {
   const l = await getExternalListingById(id)
   if (!l) notFound()
 
+  const [comments, viewer] = await Promise.all([getListingComments(l.id), getViewer()])
+  const flair = await getFlair(comments.map(c => c.user_id))
+  const named = !!viewer?.profile?.display_name
   const era = eraForYear(l.year)
   const specs = [
     { label: 'Year',         value: String(l.year) },
@@ -139,6 +150,26 @@ export default async function MarketplaceListingPage({ params }: Props) {
           ))}
         </dl>
       </div>
+
+      <section className="cm-listing-talk">
+        <div className="kicker"><span className="kicker-rule" />TALK ABOUT THIS TRUCK</div>
+        <h2 className="display cm-talk-h">Fair price? Red flags? Weigh in.</h2>
+        <p className="mkt-note">
+          Comments are from Brick &amp; Bull members, not the seller. To reach the seller, use
+          &ldquo;View on Marketplace.&rdquo;
+        </p>
+        {comments.map(c => (
+          <article key={c.id} className="cm-post">
+            <AuthorLine author={c.profiles} flair={flair[c.user_id]} at={c.created_at} />
+            <RichText text={c.body} className="cm-post-body" />
+            <PostActions type="listing_comment" id={c.id} isOwner={viewer?.id === c.user_id} canReport={named} />
+          </article>
+        ))}
+        {named && !viewer?.profile?.banned
+          ? <PostBox action={commentOnListingAction.bind(null, l.id)} button="Post comment" maxLength={2000}
+              placeholder={`What do you think of this ${l.year} ${l.model}?`} />
+          : <JoinPrompt next={`/marketplace/${l.id}`} signedIn={!!viewer} what="comment" />}
+      </section>
 
       <div className="claim-wrap">
         <ListingClaim listingId={l.id} label={`${l.year} ${l.model.toUpperCase()}`} />

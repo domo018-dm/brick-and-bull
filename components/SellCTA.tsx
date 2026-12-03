@@ -36,7 +36,7 @@ export function SellCTA() {
     <section id="sell" className="section sell">
       <div className="sell-inner">
         <div className="sell-l">
-          <div className="kicker light"><span className="kicker-rule" />05 · LIST YOURS FREE</div>
+          <div className="kicker light"><span className="kicker-rule" />06 · LIST YOURS FREE</div>
           <h2 className="section-h display light">
             Selling an<br /> old F-Series?
           </h2>

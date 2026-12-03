@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { getAdminClient } from '@/lib/admin-supabase'
 import { placeLabel, fmtPrice, seenLabel } from '@/lib/listing-format'
 import { HideListingButton, ResolveRequestButton, ResolveLeadButton } from '@/components/admin/ListingAdminButtons'
+import { FeatureButton } from '@/components/admin/CommunityAdminButtons'
 import type { ExternalListing, ListingRequest, SellerLead } from '@/types/listing'
 
 export const dynamic = 'force-dynamic'
@@ -146,7 +147,10 @@ export default async function AdminMarketplace() {
                 <td>{placeLabel(l)}</td>
                 <td className="mono">{seenLabel(l.last_seen_at)}</td>
                 <td className="mono">{l.status.replace(/_/g, ' ')}{l.hidden_by_admin ? ' (by you)' : ''}</td>
-                <td><HideListingButton sourceId={l.source_id} hidden={l.status === 'hidden'} /></td>
+                <td style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <HideListingButton sourceId={l.source_id} hidden={l.status === 'hidden'} />
+                  {l.status !== 'hidden' && <FeatureButton type="listing" id={l.id} />}
+                </td>
               </tr>
             ))}
             {listings.length === 0 && (

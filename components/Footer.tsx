@@ -33,7 +33,7 @@ export function Footer() {
           <div className="footer-col">
             <h4>Contact</h4>
             <a href="tel:5052049009">(505) 204-9009</a>
-            <a href="mailto:trucks@brickbull.co">trucks@brickbull.co</a>
+            <a href="mailto:trucks@brickandbull.com">trucks@brickandbull.com</a>
                       </div>
         </div>
       </div>

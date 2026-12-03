@@ -434,21 +434,44 @@ export async function expireListings(): Promise<{ may_be_sold: number; hidden: n
   return { may_be_sold: sold.data.length, hidden: hidden.data.length }
 }
 
-export async function getAllSourceIds(): Promise<string[]> {
+// All source_ids, plus the visible listings that still need a photo
+export async function getKnownSourceIds(): Promise<{ source_ids: string[]; missing_photo: string[] }> {
   const supabase = getAdminClient()
-  const ids: string[] = []
+  const source_ids: string[] = []
+  const missing_photo: string[] = []
   const page = 1000
   for (let from = 0; ; from += page) {
     const { data, error } = await supabase
       .from('external_listings')
-      .select('source_id')
+      .select('source_id, photo_url, status')
       .order('source_id')
       .range(from, from + page - 1)
     if (error) throw new Error(error.message)
-    ids.push(...data.map(r => r.source_id as string))
+    for (const r of data) {
+      source_ids.push(r.source_id)
+      if (!r.photo_url && r.status !== 'hidden') missing_photo.push(r.source_id)
+    }
     if (data.length < page) break
   }
-  return ids
+  return { source_ids, missing_photo }
+}
+
+// Upload a photo file for a listing, replacing any existing one. Null if unknown source_id.
+export async function setListingPhoto(sourceId: string, photo: Blob) {
+  const supabase = getAdminClient()
+  const { data: found, error: findErr } = await supabase
+    .from('external_listings')
+    .select('id')
+    .eq('source_id', sourceId)
+    .maybeSingle()
+  if (findErr) throw new Error(findErr.message)
+  if (!found) return null
+
+  const publicId = 'fb-' + sourceId.replace(/[^A-Za-z0-9_-]/g, '_')
+  const url = await uploadToCloudinary(photo, 'bb-marketplace', { public_id: publicId, overwrite: 'true', invalidate: 'true' })
+  const { error } = await supabase.from('external_listings').update({ photo_url: url }).eq('id', found.id)
+  if (error) throw new Error(error.message)
+  return { source_id: sourceId, photo_url: url }
 }
 
 export async function setListingHidden(sourceId: string, hide: boolean) {

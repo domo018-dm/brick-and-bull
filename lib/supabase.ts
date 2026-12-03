@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Truck, TruckImage } from '@/types/truck'
+import type { ExternalListing } from '@/types/listing'
 
 function getClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -66,4 +67,43 @@ export async function getTrucks(): Promise<Truck[]> {
     return []
   }
   return (data as Record<string, unknown>[]).map(withImages)
+}
+
+// ── External "Found on Marketplace" listings (RLS hides status = 'hidden') ───
+
+export async function getExternalListings(): Promise<ExternalListing[]> {
+  const supabase = getClient()
+  if (!supabase) return []
+
+  const { data, error } = await supabase
+    .from('external_listings')
+    .select('*')
+    .neq('status', 'hidden')
+    .order('last_seen_at', { ascending: false })
+
+  if (error) {
+    console.error('Failed to fetch external listings:', error.message)
+    return []
+  }
+  return data as ExternalListing[]
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export async function getExternalListingById(id: string): Promise<ExternalListing | null> {
+  const supabase = getClient()
+  if (!supabase || !UUID.test(id)) return null
+
+  const { data, error } = await supabase
+    .from('external_listings')
+    .select('*')
+    .eq('id', id)
+    .neq('status', 'hidden')
+    .maybeSingle()
+
+  if (error) {
+    console.error('Failed to fetch external listing:', error.message)
+    return null
+  }
+  return data as ExternalListing | null
 }

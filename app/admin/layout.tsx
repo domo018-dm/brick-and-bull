@@ -14,6 +14,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <nav className="admin-nav-links">
             <a href="/admin">Inventory</a>
             <a href="/admin/trucks/new">Add Truck</a>
+            <a href="/admin/marketplace">Marketplace</a>
             <a href="/" target="_blank" rel="noopener">View Site ↗</a>
           </nav>
           <form action={logoutAction}>

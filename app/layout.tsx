@@ -3,8 +3,8 @@ import { SavedProvider } from '@/context/SavedContext'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Brick & Bull — 1980–1991 Ford F-Series Specialists',
-  description: 'We find, fix, and sell seventh- and eighth-generation Ford F-Series trucks. Barn finds welcome. Bullnose and Bricknose only.',
+  title: 'Brick & Bull — 1980–1997 Ford F-Series Specialists',
+  description: 'We find, fix, and sell 1980–1997 Ford F-Series trucks. Barn finds welcome. Bullnose, Bricknose, and the ’92–’97 trucks that followed.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

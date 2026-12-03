@@ -1,6 +1,6 @@
 export const dynamic = 'force-dynamic'
 
-import { getTrucks, getLatestTruck } from '@/lib/supabase'
+import { getTrucks, getLatestTruck, getExternalListings } from '@/lib/supabase'
 import { UtilityBar } from '@/components/UtilityBar'
 import { Nav } from '@/components/Nav'
 import { Hero } from '@/components/Hero'
@@ -13,7 +13,11 @@ import { SellCTA } from '@/components/SellCTA'
 import { Footer } from '@/components/Footer'
 
 export default async function Page() {
-  const [trucks, featuredTruck] = await Promise.all([getTrucks(), getLatestTruck()])
+  const [trucks, featuredTruck, externalListings] = await Promise.all([
+    getTrucks(),
+    getLatestTruck(),
+    getExternalListings(),
+  ])
 
   return (
     <div className="app font-shoulders">
@@ -21,7 +25,7 @@ export default async function Page() {
       <Nav />
       <Hero truck={featuredTruck} />
       <StatsStrip />
-      <Inventory initialTrucks={trucks} />
+      <Inventory initialTrucks={trucks} externalListings={externalListings} />
       <Eras trucks={trucks} />
       <Process />
       <Testimonials />

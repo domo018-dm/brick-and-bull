@@ -1,7 +1,7 @@
 const STATS = [
   ['3', 'YEARS IN BUSINESS'],
   ['200+', 'TRUCKS SOLD'],
-  ['80–91', 'F-SERIES ONLY'],
+  ['80–97', 'F-SERIES ONLY'],
 ] as const
 
 export function StatsStrip() {

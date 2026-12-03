@@ -34,7 +34,7 @@ type ListingInput = Omit<
   'id' | 'photo_url' | 'first_seen_at' | 'last_seen_at' | 'status' | 'hidden_by_admin'
 >
 
-type Parsed = { ok: true; value: ListingInput; photoSource: string | null } | { ok: false; reason: string }
+type Parsed = { ok: true; value: ListingInput; photoSource: string | null; photoIssue: string | null } | { ok: false; reason: string }
 
 function str(v: unknown, max: number): string | null {
   if (v === null || v === undefined) return null
@@ -118,10 +118,14 @@ export function parseListing(raw: unknown): Parsed {
 
   const photo = httpsUrl(r.photo_url)
   const photoSource = photo && isPublicHost(photo.hostname) ? photo.toString() : null
+  const photoIssue = photoSource ? null
+    : r.photo_url === undefined || r.photo_url === null || r.photo_url === '' ? 'no photo_url sent'
+    : 'photo_url must be a public https image URL'
 
   return {
     ok: true,
     photoSource,
+    photoIssue,
     value: {
       source: 'facebook',
       source_id,
@@ -180,6 +184,7 @@ export interface IngestResult {
   skipped: number
   photos_uploaded: number
   photos_failed: number
+  photo_errors: { source_id: string; reason: string }[]
   expired: { may_be_sold: number; hidden: number }
   errors: { index: number; source_id: string | null; reason: string }[]
 }
@@ -188,7 +193,7 @@ export async function ingestListings(items: unknown[]): Promise<IngestResult> {
   const supabase = getAdminClient()
   const now = new Date().toISOString()
   const result: IngestResult = {
-    created: 0, updated: 0, skipped: 0, photos_uploaded: 0, photos_failed: 0,
+    created: 0, updated: 0, skipped: 0, photos_uploaded: 0, photos_failed: 0, photo_errors: [],
     expired: { may_be_sold: 0, hidden: 0 }, errors: [],
   }
 
@@ -211,7 +216,7 @@ export async function ingestListings(items: unknown[]): Promise<IngestResult> {
   // For a listing we already have, only the fields sent are changed (missing or
   // null fields keep their stored value), so { "source_id": "..." } alone just
   // marks the listing as still seen.
-  const valid: { index: number; value: ListingInput; photoSource: string | null }[] = []
+  const valid: { index: number; value: ListingInput; photoSource: string | null; photoIssue: string | null }[] = []
   const seen = new Set<string>()
   items.forEach((raw, index) => {
     const rawObj = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : null
@@ -241,12 +246,18 @@ export async function ingestListings(items: unknown[]): Promise<IngestResult> {
   // 3. Upload photos for listings that don't have one yet
   const photos = new Map<string, string>()
   const needPhoto = valid.filter(v => v.photoSource && !existing.get(v.value.source_id)?.photo_url)
+  for (const v of valid) {
+    if (!v.photoSource && v.photoIssue && !existing.get(v.value.source_id)?.photo_url) {
+      result.photo_errors.push({ source_id: v.value.source_id, reason: v.photoIssue })
+    }
+  }
   await mapLimit(needPhoto, PHOTO_CONCURRENCY, async v => {
     try {
       photos.set(v.value.source_id, await rehostPhoto(v.value.source_id, v.photoSource!))
       result.photos_uploaded++
     } catch (e) {
       result.photos_failed++
+      result.photo_errors.push({ source_id: v.value.source_id, reason: (e as Error).message })
       console.error(`Photo upload failed for ${v.value.source_id}:`, (e as Error).message)
     }
   })

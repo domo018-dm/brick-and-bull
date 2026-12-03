@@ -118,9 +118,9 @@ export function parseListing(raw: unknown): Parsed {
 
   const photo = httpsUrl(r.photo_url)
   const photoSource = photo && isPublicHost(photo.hostname) ? photo.toString() : null
-  const photoIssue = photoSource ? null
-    : r.photo_url === undefined || r.photo_url === null || r.photo_url === '' ? 'no photo_url sent'
-    : 'photo_url must be a public https image URL'
+  const photoIssue = photoSource || r.photo_url === undefined || r.photo_url === null || r.photo_url === ''
+    ? null
+    : 'photo_url must be a public https image URL (will try og:image instead)'
 
   return {
     ok: true,
@@ -156,7 +156,7 @@ export function parseListing(raw: unknown): Parsed {
 async function rehostPhoto(sourceId: string, url: string): Promise<string> {
   const res = await fetch(url, {
     signal: AbortSignal.timeout(15_000),
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BrickAndBull/1.0)' },
+    headers: { 'User-Agent': BROWSER_UA },
   })
   if (!res.ok) throw new Error(`photo download failed: ${res.status}`)
   const type = res.headers.get('content-type') ?? ''
@@ -185,15 +185,18 @@ export interface IngestResult {
   photos_uploaded: number
   photos_failed: number
   photo_errors: { source_id: string; reason: string }[]
+  photo_backfill_queued: number
   expired: { may_be_sold: number; hidden: number }
   errors: { index: number; source_id: string | null; reason: string }[]
 }
 
-export async function ingestListings(items: unknown[]): Promise<IngestResult> {
+// Returns the result plus the source_ids still without a photo, for the
+// og:image fallback to process after the response is sent.
+export async function ingestListings(items: unknown[]): Promise<IngestResult & { needPhoto: string[] }> {
   const supabase = getAdminClient()
   const now = new Date().toISOString()
   const result: IngestResult = {
-    created: 0, updated: 0, skipped: 0, photos_uploaded: 0, photos_failed: 0, photo_errors: [],
+    created: 0, updated: 0, skipped: 0, photos_uploaded: 0, photos_failed: 0, photo_errors: [], photo_backfill_queued: 0,
     expired: { may_be_sold: 0, hidden: 0 }, errors: [],
   }
 
@@ -298,6 +301,111 @@ export async function ingestListings(items: unknown[]): Promise<IngestResult> {
 
   // 5. Expiry
   result.expired = await expireListings()
+
+  const needPhotoIds = rows
+    .filter(r => !('photo_url' in r) && !existing.get(r.source_id as string)?.photo_url)
+    .map(r => r.source_id as string)
+  result.photo_backfill_queued = needPhotoIds.length
+  return { ...result, needPhoto: needPhotoIds }
+}
+
+// ── og:image fallback ─────────────────────────────────────────────────────────
+
+const BROWSER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+const FB_CRAWLER_UA = 'facebookexternalhit/1.1'
+
+function decodeEntities(s: string) {
+  return s
+    .replace(/&amp;/g, '&')
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)))
+    .replace(/&quot;/g, '"')
+}
+
+function extractOgImage(html: string): string | null {
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    if (!/(property|name)\s*=\s*["']og:image(:secure_url|:url)?["']/i.test(tag)) continue
+    const m = tag.match(/content\s*=\s*"([^"]*)"/i) ?? tag.match(/content\s*=\s*'([^']*)'/i)
+    if (!m) continue
+    const url = httpsUrl(decodeEntities(m[1]))
+    if (url && isPublicHost(url.hostname)) return url.toString()
+  }
+  return null
+}
+
+async function fetchOgImage(sourceUrl: string, ua: string): Promise<{ image: string | null; status: string }> {
+  try {
+    const res = await fetch(sourceUrl, {
+      signal: AbortSignal.timeout(15_000),
+      redirect: 'follow',
+      headers: { 'User-Agent': ua, 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9' },
+    })
+    if (!res.ok) return { image: null, status: `HTTP ${res.status}` }
+    const html = await res.text()
+    const image = extractOgImage(html)
+    if (image) return { image, status: 'ok' }
+    if (/login|log in to facebook/i.test(html.slice(0, 20000)) && new URL(res.url).pathname.includes('login')) {
+      return { image: null, status: 'redirected to login' }
+    }
+    return { image: null, status: 'no og:image' }
+  } catch (e) {
+    return { image: null, status: (e as Error).name === 'TimeoutError' ? 'timeout' : (e as Error).message }
+  }
+}
+
+async function findOgImage(sourceUrl: string): Promise<{ image: string | null; reason: string }> {
+  const first = await fetchOgImage(sourceUrl, BROWSER_UA)
+  if (first.image) return { image: first.image, reason: 'browser UA' }
+  const second = await fetchOgImage(sourceUrl, FB_CRAWLER_UA)
+  if (second.image) return { image: second.image, reason: 'crawler UA' }
+  return { image: null, reason: `browser UA: ${first.status}; crawler UA: ${second.status}` }
+}
+
+export interface BackfillResult {
+  attempted: number
+  got: number
+  failed: number
+  failures: { source_id: string; reason: string }[]
+}
+
+// Finds photos via the listing page's og:image for listings without one.
+// With sourceIds, only those listings; otherwise every listing missing a photo.
+// Never throws for a single listing; a failed one is retried on its next ingest.
+export async function backfillPhotos(sourceIds?: string[]): Promise<BackfillResult> {
+  const supabase = getAdminClient()
+  const result: BackfillResult = { attempted: 0, got: 0, failed: 0, failures: [] }
+  if (sourceIds && sourceIds.length === 0) return result
+
+  let query = supabase
+    .from('external_listings')
+    .select('source_id, source_url')
+    .is('photo_url', null)
+    .neq('status', 'hidden')
+  if (sourceIds) query = query.in('source_id', sourceIds)
+  const { data, error } = await query
+  if (error) throw new Error(error.message)
+
+  const todo = data ?? []
+  result.attempted = todo.length
+  await mapLimit(todo, PHOTO_CONCURRENCY, async row => {
+    try {
+      const og = await findOgImage(row.source_url)
+      if (!og.image) throw new Error(og.reason)
+      const url = await rehostPhoto(row.source_id, og.image)
+      const { error: upErr } = await supabase
+        .from('external_listings')
+        .update({ photo_url: url })
+        .eq('source_id', row.source_id)
+        .is('photo_url', null)
+      if (upErr) throw new Error(upErr.message)
+      result.got++
+    } catch (e) {
+      result.failed++
+      result.failures.push({ source_id: row.source_id, reason: (e as Error).message })
+      console.error(`og:image photo failed for ${row.source_id}:`, (e as Error).message)
+    }
+  })
   return result
 }
 

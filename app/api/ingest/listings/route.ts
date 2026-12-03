@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { revalidatePath } from 'next/cache'
-import { checkIngestAuth, ingestListings, MAX_BATCH } from '@/lib/ingest'
+import { checkIngestAuth, ingestListings, backfillPhotos, MAX_BATCH } from '@/lib/ingest'
 
 export const dynamic = 'force-dynamic'
-export const maxDuration = 120
+export const maxDuration = 300
 
 // POST /api/ingest/listings
 // Authorization: Bearer <INGEST_SECRET>
@@ -26,8 +26,19 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await ingestListings(body)
+    const { needPhoto, ...result } = await ingestListings(body)
     revalidatePath('/')
+    // Listings still without a photo: try the page's og:image after responding
+    if (needPhoto.length > 0) {
+      after(async () => {
+        try {
+          const r = await backfillPhotos(needPhoto)
+          console.log(`og:image backfill after ingest: ${r.got} got, ${r.failed} failed`)
+        } catch (e) {
+          console.error('og:image backfill failed:', (e as Error).message)
+        }
+      })
+    }
     return NextResponse.json(result)
   } catch (e) {
     console.error('Ingest failed:', (e as Error).message)

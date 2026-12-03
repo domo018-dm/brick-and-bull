@@ -192,13 +192,38 @@ export async function ingestListings(items: unknown[]): Promise<IngestResult> {
     expired: { may_be_sold: 0, hidden: 0 }, errors: [],
   }
 
-  // 1. Validate, drop duplicates within the batch
+  // 1. Look up what we already have, so updates can merge with stored values
+  const rawIds = items
+    .map(raw => (raw && typeof raw === 'object' ? (raw as Record<string, unknown>).source_id : null))
+    .filter((v): v is string => typeof v === 'string' && v.trim() !== '')
+    .map(v => v.trim().slice(0, 100))
+  const existing = new Map<string, Record<string, unknown> & { photo_url: string | null; hidden_by_admin: boolean }>()
+  if (rawIds.length > 0) {
+    const { data, error } = await supabase
+      .from('external_listings')
+      .select('*')
+      .in('source_id', [...new Set(rawIds)])
+    if (error) throw new Error(error.message)
+    for (const row of data ?? []) existing.set(row.source_id, row)
+  }
+
+  // 2. Validate, drop duplicates within the batch.
+  // For a listing we already have, only the fields sent are changed (missing or
+  // null fields keep their stored value), so { "source_id": "..." } alone just
+  // marks the listing as still seen.
   const valid: { index: number; value: ListingInput; photoSource: string | null }[] = []
   const seen = new Set<string>()
   items.forEach((raw, index) => {
-    const p = parseListing(raw)
-    const rawId = (raw && typeof raw === 'object' && typeof (raw as Record<string, unknown>).source_id === 'string')
-      ? (raw as Record<string, string>).source_id : null
+    const rawObj = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : null
+    const rawId = typeof rawObj?.source_id === 'string' ? rawObj.source_id.trim().slice(0, 100) : null
+    const prev = rawId ? existing.get(rawId) : undefined
+    let input: unknown = raw
+    if (prev && rawObj) {
+      const { photo_url: _stored, ...base } = prev
+      const sent = Object.fromEntries(Object.entries(rawObj).filter(([, v]) => v !== null && v !== undefined && v !== ''))
+      input = { ...base, ...sent }
+    }
+    const p = parseListing(input)
     if (!p.ok) {
       result.skipped++
       result.errors.push({ index, source_id: rawId, reason: p.reason })
@@ -212,17 +237,6 @@ export async function ingestListings(items: unknown[]): Promise<IngestResult> {
     seen.add(p.value.source_id)
     valid.push({ index, ...p })
   })
-
-  // 2. Look up what we already have
-  const existing = new Map<string, { id: string; photo_url: string | null; hidden_by_admin: boolean }>()
-  if (valid.length > 0) {
-    const { data, error } = await supabase
-      .from('external_listings')
-      .select('id, source_id, photo_url, hidden_by_admin')
-      .in('source_id', valid.map(v => v.value.source_id))
-    if (error) throw new Error(error.message)
-    for (const row of data ?? []) existing.set(row.source_id, row)
-  }
 
   // 3. Upload photos for listings that don't have one yet
   const photos = new Map<string, string>()

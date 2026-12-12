@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAdminClient } from './admin-supabase'
 import { uploadToCloudinary } from './cloudinary'
+import { lookupPlace } from './geo'
 import type { ExternalListing } from '@/types/listing'
 
 export const MAX_BATCH = 100
@@ -113,8 +114,12 @@ export function parseListing(raw: unknown): Parsed {
   const stateRaw = str(r.state, 20)
   const state = stateRaw && /^[A-Za-z]{2}$/.test(stateRaw) ? stateRaw.toUpperCase() : null
 
-  const lat = num(r.lat)
-  const lng = num(r.lng)
+  const city = str(r.city, 80)
+  // Coordinates from the scraper if it sent them, otherwise the town's centre
+  const latIn = num(r.lat)
+  const lngIn = num(r.lng)
+  const sent = latIn !== null && lngIn !== null && latIn >= -90 && latIn <= 90 && lngIn >= -180 && lngIn <= 180
+  const point = sent ? { lat: latIn, lng: lngIn } : lookupPlace(city, state)
 
   const photo = httpsUrl(r.photo_url)
   const photoSource = photo && isPublicHost(photo.hostname) ? photo.toString() : null
@@ -139,10 +144,10 @@ export function parseListing(raw: unknown): Parsed {
       drive:        oneOf(r.drive, ['4x4', '2wd', 'unknown'] as const, 'unknown', { '4×4': '4x4', '4wd': '4x4', '4x2': '2wd', '4×2': '2wd', rwd: '2wd' }),
       transmission: str(r.transmission, 80),
       price,
-      city:         str(r.city, 80),
+      city,
       state,
-      lat:          lat !== null && lat >= -90 && lat <= 90 ? lat : null,
-      lng:          lng !== null && lng >= -180 && lng <= 180 ? lng : null,
+      lat:          point?.lat ?? null,
+      lng:          point?.lng ?? null,
       title_status: oneOf(r.title_status, ['clean', 'rebuilt', 'none', 'unknown'] as const, 'unknown', { salvage: 'rebuilt', 'no title': 'none' }),
       runs:         oneOf(r.runs, ['yes', 'no', 'unknown'] as const, 'unknown', { true: 'yes', false: 'no' }),
       summary:      str(r.summary, 600),

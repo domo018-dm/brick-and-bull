@@ -6,7 +6,8 @@ import {
   eraForYear, ERA_LABELS, fmtPrice, driveLabel, fuelLabel, titleLabel, placeLabel, bodyLabel,
 } from '@/lib/listing-format'
 
-export function MarketplaceCard({ listing: l }: { listing: ExternalListing }) {
+// miles: distance from the visitor's chosen ZIP / location, when they've set one
+export function MarketplaceCard({ listing: l, miles }: { listing: ExternalListing; miles?: number }) {
   const era = eraForYear(l.year)
   const oneLiner = [l.engine, l.fuel !== 'unknown' && fuelLabel(l.fuel), l.drive !== 'unknown' && driveLabel(l.drive)]
     .filter(Boolean).join(' · ')
@@ -44,7 +45,13 @@ export function MarketplaceCard({ listing: l }: { listing: ExternalListing }) {
           <div><dt>Body</dt><dd>{bodyLabel(l)}</dd></div>
           <div><dt>Title</dt><dd>{titleLabel(l.title_status)}</dd></div>
           <div><dt>Trans</dt><dd>{l.transmission ?? '—'}</dd></div>
-          <div><dt>Location</dt><dd>{placeLabel(l)}</dd></div>
+          <div>
+            <dt>Location</dt>
+            <dd>
+              {placeLabel(l)}
+              {miles !== undefined && <span className="tcard-dist"> · {miles < 1 ? '<1' : Math.round(miles)} mi</span>}
+            </dd>
+          </div>
         </dl>
         <a className="btn btn-primary mkt-cta" href={l.source_url} target="_blank" rel="noopener noreferrer nofollow">
           View on Marketplace <span className="arr">↗</span>

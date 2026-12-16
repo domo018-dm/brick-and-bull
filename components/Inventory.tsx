@@ -107,6 +107,15 @@ function fromListing(l: ExternalListing): Item {
   }
 }
 
+// Small stable hash, so the "shuffle" is the same on the server and in the browser
+function hash(str: string) {
+  let h = 2166136261
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619)
+  return h >>> 0
+}
+
+const DAY = 86_400_000
+
 // Sort helper that always puts missing values last
 function by(get: (i: Item) => number | null, dir: 1 | -1) {
   return (a: Item, b: Item) => {
@@ -259,7 +268,15 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
       return d <= radius
     })
     if (sort === 'nearest' && near) r = [...r].sort(by(i => miles.get(i.key) ?? null, 1))
-    if (sort === 'recent') r = [...r].sort(by(i => i.added, -1))
+    if (sort === 'recent') {
+      // Newest day first, mixed within each day: the daily search runs state by state,
+      // so plain time order shows the trucks in blocks by state. The mix is seeded by
+      // the newest find, so it changes each day but holds still while someone browses.
+      const seed = String(Math.max(0, ...items.map(i => i.added)))
+      r = [...r].sort((a, b) =>
+        Math.floor(b.added / DAY) - Math.floor(a.added / DAY) ||
+        hash(a.key + seed) - hash(b.key + seed))
+    }
     if (sort === 'newest') r = [...r].sort(by(i => i.year, -1))
     if (sort === 'oldest') r = [...r].sort(by(i => i.year, 1))
     if (sort === 'price-lo') r = [...r].sort(by(i => i.price, 1))

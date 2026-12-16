@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef } from 'react'
 import type { Truck } from '@/types/truck'
-import type { ExternalListing } from '@/types/listing'
+import type { ListingSummary } from '@/types/listing'
 import { useSaved } from '@/context/SavedContext'
 import { eraForYear, type Era } from '@/lib/listing-format'
 import { TruckCard } from './TruckCard'
@@ -79,7 +79,7 @@ type Item = {
   era: Era
   status: string
   added: number
-} & ({ kind: 'own'; truck: Truck } | { kind: 'ext'; listing: ExternalListing })
+} & ({ kind: 'own'; truck: Truck } | { kind: 'ext'; listing: ListingSummary })
 
 function fromTruck(t: Truck): Item {
   const state = t.location.split(',').pop()?.trim().toUpperCase() || null
@@ -96,7 +96,7 @@ function fromTruck(t: Truck): Item {
   }
 }
 
-function fromListing(l: ExternalListing): Item {
+function fromListing(l: ListingSummary): Item {
   return {
     kind: 'ext', listing: l, key: l.id,
     year: l.year, model: l.model, price: l.price, miles: null,
@@ -129,7 +129,7 @@ function by(get: (i: Item) => number | null, dir: 1 | -1) {
 
 interface Props {
   initialTrucks: Truck[]
-  externalListings?: ExternalListing[]
+  externalListings?: ListingSummary[]
 }
 
 export function Inventory({ initialTrucks, externalListings = [] }: Props) {

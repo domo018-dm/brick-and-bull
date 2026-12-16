@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import type { ExternalListing } from '@/types/listing'
+import type { ListingSummary } from '@/types/listing'
 import { Hatched } from './Hatched'
 import { TruckSilhouette } from './TruckSilhouette'
 import {
@@ -7,7 +7,7 @@ import {
 } from '@/lib/listing-format'
 
 // miles: distance from the visitor's chosen ZIP / location, when they've set one
-export function MarketplaceCard({ listing: l, miles }: { listing: ExternalListing; miles?: number }) {
+export function MarketplaceCard({ listing: l, miles }: { listing: ListingSummary; miles?: number }) {
   const era = eraForYear(l.year)
   const oneLiner = [l.engine, l.fuel !== 'unknown' && fuelLabel(l.fuel), l.drive !== 'unknown' && driveLabel(l.drive)]
     .filter(Boolean).join(' · ')

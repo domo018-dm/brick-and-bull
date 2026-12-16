@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { ExternalListing } from '@/types/listing'
+import type { ListingSummary } from '@/types/listing'
 import { eraForYear, type Era } from '@/lib/listing-format'
 import { Hatched } from './Hatched'
 import { TruckSilhouette } from './TruckSilhouette'
@@ -46,7 +46,7 @@ const ERA_DATA = [
 ]
 
 interface Props {
-  listings: ExternalListing[]
+  listings: ListingSummary[]
 }
 
 export function Eras({ listings }: Props) {

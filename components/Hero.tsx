@@ -1,10 +1,10 @@
-import type { ExternalListing } from '@/types/listing'
+import type { ListingSummary } from '@/types/listing'
 import { MarketplaceCard } from './MarketplaceCard'
 import { Hatched } from './Hatched'
 import { TruckSilhouette } from './TruckSilhouette'
 
 interface Props {
-  listing: ExternalListing | null
+  listing: ListingSummary | null
 }
 
 export function Hero({ listing }: Props) {

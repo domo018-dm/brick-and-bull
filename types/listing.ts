@@ -32,6 +32,9 @@ export interface ExternalListing {
   hidden_by_admin: boolean
 }
 
+// What list pages send to the browser: the seller's link stays on the details page
+export type ListingSummary = Omit<ExternalListing, 'source_url' | 'source_id'>
+
 export interface ListingRequest {
   id: string
   listing_id: string

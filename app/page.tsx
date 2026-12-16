@@ -14,11 +14,13 @@ import { SellCTA } from '@/components/SellCTA'
 import { Footer } from '@/components/Footer'
 
 export default async function Page() {
-  const [listings, threads, truckOfWeek] = await Promise.all([
+  const [rows, threads, truckOfWeek] = await Promise.all([
     getExternalListings(),
     getThreads({ limit: 5 }),
     getFeatured(),
   ])
+  // The list pages don't need (or expose) each seller's original link
+  const listings = rows.map(({ source_url: _u, source_id: _s, ...rest }) => rest)
   // Hero shows the newest active find, preferring one with a photo
   const active = listings.filter(l => l.status === 'active')
   const featured = active.find(l => l.photo_url) ?? active[0] ?? null

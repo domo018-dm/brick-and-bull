@@ -1,7 +1,7 @@
 export function StatsStrip({ count }: { count: number }) {
   const stats = [
     [String(count), count === 1 ? 'TRUCK LISTED NOW' : 'TRUCKS LISTED NOW'],
-    ['DAILY', 'FRESH FROM MARKETPLACE'],
+    ['DAILY', 'NEW FINDS EVERY MORNING'],
     ['80–97', 'F-SERIES ONLY'],
   ]
   return (

@@ -32,12 +32,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = await getExternalListingById(id)
   if (!l) return { title: 'Not Found — Brick & Bull' }
   return {
-    title: `${l.year} Ford ${l.model} — Found on Marketplace — Brick & Bull`,
+    title: `${l.year} Ford ${l.model} — Brick & Bull`,
     description: [l.engine, fuelLabel(l.fuel), driveLabel(l.drive), placeLabel(l)].filter(Boolean).join(' · '),
   }
 }
 
-export default async function MarketplaceListingPage({ params }: Props) {
+export default async function ListingPage({ params }: Props) {
   const { id } = await params
   const l = await getExternalListingById(id)
   if (!l) notFound()
@@ -67,7 +67,7 @@ export default async function MarketplaceListingPage({ params }: Props) {
       <Nav />
 
       <div className="tdetail-back">
-        <a href="/#inventory">← Back to inventory</a>
+        <a href="/#inventory">← Back to trucks</a>
       </div>
 
       <div className="tdetail-hero">
@@ -89,13 +89,12 @@ export default async function MarketplaceListingPage({ params }: Props) {
             </Hatched>
           )}
           <div className="tcard-era">{ERA_LABELS[era]}</div>
-          <div className="mkt-badge">FOUND ON MARKETPLACE</div>
           {l.status === 'may_be_sold' && <div className="mkt-maybe-sold">MAY BE SOLD</div>}
         </div>
 
         <div className="tdetail-panel">
           <div>
-            <div className="kicker"><span className="kicker-rule" />FOUND ON MARKETPLACE</div>
+            <div className="kicker"><span className="kicker-rule" />FOUND {seenLabel(l.first_seen_at).toUpperCase()}</div>
             <h1 className="display tdetail-h1">
               {l.year} <span className="tdetail-h1-model">{l.model}</span>
             </h1>
@@ -114,20 +113,20 @@ export default async function MarketplaceListingPage({ params }: Props) {
 
           {l.status === 'may_be_sold' && (
             <p className="mkt-note mkt-note--warn">
-              We haven&apos;t seen this listing on Marketplace for a while — it may already be sold.
+              We haven&apos;t seen this listing for a while — it may already be sold.
             </p>
           )}
 
           <div className="tdetail-actions">
             <a href={l.source_url} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-primary">
-              View on Marketplace <span className="arr">↗</span>
+              Message seller <span className="arr">↗</span>
             </a>
-            <a href="/#inventory" className="btn btn-ghost">← Browse inventory</a>
+            <a href="/#inventory" className="btn btn-ghost">← Browse trucks</a>
           </div>
 
           <p className="mkt-note">
-            Private sale listed on Facebook Marketplace. Brick &amp; Bull hasn&apos;t inspected this truck
-            and isn&apos;t part of the sale — contact the seller on Facebook.
+            Private sale. Brick &amp; Bull found this truck but hasn&apos;t inspected it and isn&apos;t
+            part of the sale — you deal with the seller directly.
           </p>
         </div>
       </div>
@@ -156,7 +155,7 @@ export default async function MarketplaceListingPage({ params }: Props) {
         <h2 className="display cm-talk-h">Fair price? Red flags? Weigh in.</h2>
         <p className="mkt-note">
           Comments are from Brick &amp; Bull members, not the seller. To reach the seller, use
-          &ldquo;View on Marketplace.&rdquo;
+          &ldquo;Message seller.&rdquo;
         </p>
         {comments.map(c => (
           <article key={c.id} className="cm-post">
@@ -168,7 +167,7 @@ export default async function MarketplaceListingPage({ params }: Props) {
         {named && !viewer?.profile?.banned
           ? <PostBox action={commentOnListingAction.bind(null, l.id)} button="Post comment" maxLength={2000}
               placeholder={`What do you think of this ${l.year} ${l.model}?`} />
-          : <JoinPrompt next={`/marketplace/${l.id}`} signedIn={!!viewer} what="comment" />}
+          : <JoinPrompt next={`/truck/${l.id}`} signedIn={!!viewer} what="comment" />}
       </section>
 
       <div className="claim-wrap">

@@ -13,7 +13,11 @@ export function MarketplaceCard({ listing: l, miles }: { listing: ExternalListin
     .filter(Boolean).join(' · ')
 
   return (
-    <article className={`tcard tcard-mkt${l.status === 'may_be_sold' ? ' tcard-maybe-sold' : ''}`}>
+    <a
+      className={`tcard tcard-mkt${l.status === 'may_be_sold' ? ' tcard-maybe-sold' : ''}`}
+      href={`/truck/${l.id}`}
+      aria-label={`${l.year} Ford ${l.model}, ${fmtPrice(l.price)}, ${placeLabel(l)}`}
+    >
       <div className="tcard-img">
         {l.photo_url ? (
           <Image
@@ -31,7 +35,6 @@ export function MarketplaceCard({ listing: l, miles }: { listing: ExternalListin
           </Hatched>
         )}
         <div className="tcard-era">{ERA_LABELS[era]}</div>
-        <div className="mkt-badge">FOUND ON MARKETPLACE</div>
         {l.status === 'may_be_sold' && <div className="mkt-maybe-sold">MAY BE SOLD</div>}
       </div>
       <div className="tcard-body">
@@ -53,15 +56,11 @@ export function MarketplaceCard({ listing: l, miles }: { listing: ExternalListin
             </dd>
           </div>
         </dl>
-        <a className="btn btn-primary mkt-cta" href={l.source_url} target="_blank" rel="noopener noreferrer nofollow">
-          View on Marketplace <span className="arr">↗</span>
-        </a>
-        <a className="mkt-claim" href={`/marketplace/${l.id}#claim`}>Is this your truck? Remove it / list it here free</a>
         <div className="tcard-foot">
-          <span className="mono tcard-id">PRIVATE SELLER · FACEBOOK</span>
-          <a className="tcard-view" href={`/marketplace/${l.id}`}>Details <span className="arr">→</span></a>
+          <span className="mono tcard-id">PRIVATE SELLER</span>
+          <span className="tcard-view">Details <span className="arr">→</span></span>
         </div>
       </div>
-    </article>
+    </a>
   )
 }

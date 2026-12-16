@@ -13,7 +13,7 @@ export function CommunityStrip({ threads, featured }: { threads: Thread[]; featu
         </div>
         <div className="section-head-r">
           <p className="section-lede">
-            Ask about a hard-starting 7.3, get a second opinion on a Marketplace find, hunt down a
+            Ask about a hard-starting 7.3, get a second opinion on a find, hunt down a
             grille, or show off yours. Free to join.
           </p>
           <div className="cm-head-ctas">

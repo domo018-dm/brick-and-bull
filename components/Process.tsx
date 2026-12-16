@@ -2,7 +2,7 @@ const STEPS = [
   {
     n: '01',
     t: 'SEARCH',
-    body: 'Every day we go through Facebook Marketplace for 1980–1997 Ford F-150, F-250 and F-350 trucks — the listings buried under late-model junk and mislabeled ads.',
+    body: 'Every day we hunt for 1980–1997 Ford F-150, F-250 and F-350 trucks for sale — the listings buried under late-model junk and mislabeled ads.',
     proof: 'New finds added every morning.',
   },
   {
@@ -14,13 +14,13 @@ const STEPS = [
   {
     n: '03',
     t: 'DEAL DIRECT',
-    body: 'Like one? Hit "View on Marketplace" and message the seller on Facebook. We don\'t inspect the trucks and we\'re not part of the sale.',
+    body: 'Like one? Open it and hit "Message seller" to reach the owner directly. We don\'t inspect the trucks and we\'re not part of the sale.',
     proof: 'No fees, no middleman.',
   },
   {
     n: '04',
     t: 'KEEP IT FRESH',
-    body: 'If a listing hasn\'t shown up on Marketplace for two weeks it gets a "May be sold" tag. After a month it drops off the site.',
+    body: 'If we haven\'t seen a listing for two weeks it gets a "May be sold" tag. After a month it drops off the site.',
     proof: 'Sellers can ask us to remove theirs anytime.',
   },
 ]
@@ -31,11 +31,11 @@ export function Process() {
       <header className="section-head">
         <div className="section-head-l">
           <div className="kicker"><span className="kicker-rule" />05 · HOW IT WORKS</div>
-          <h2 className="section-h display">Marketplace,<br />minus the scrolling.</h2>
+          <h2 className="section-h display">Every old Ford,<br />minus the scrolling.</h2>
         </div>
         <div className="section-head-r">
           <p className="section-lede">
-            Searching Marketplace for an old F-Series means wading through new trucks, parts,
+            Searching for an old F-Series means wading through new trucks, parts,
             and &quot;Ford&quot; ads that aren&apos;t. We do the wading once a day so you don&apos;t have to.
           </p>
         </div>

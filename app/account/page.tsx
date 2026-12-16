@@ -26,7 +26,7 @@ export default async function AccountPage({ searchParams }: Props) {
           <div className="kicker"><span className="kicker-rule" />THE GARAGE · COMMUNITY</div>
           <h1 className="section-h display cm-page-h">Join the garage.</h1>
           <p className="section-lede cm-lede">
-            Ask questions, post your truck, and get a second opinion on a Marketplace find.
+            Ask questions, post your truck, and get a second opinion on a truck you found.
             Enter your email and we&apos;ll send a one-time sign-in link.
           </p>
           {sp.error && (

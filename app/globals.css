@@ -832,3 +832,10 @@ a.ghost-btn{display:inline-flex;align-items:center}
   .finder-panel-foot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 16px}
   .finder-panel-foot .btn{flex:1;justify-content:center}
 }
+
+/* Listing cards are one link to the details page */
+a.tcard-mkt{color:inherit}
+a.tcard-mkt:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+a.tcard-mkt:hover .tcard-view{color:var(--accent-deep)}
+a.tcard-mkt:hover .tcard-view .arr{transform:translateX(3px)}
+.tcard-view .arr{display:inline-block;transition:transform .2s}

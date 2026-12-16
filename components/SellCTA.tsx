@@ -42,7 +42,7 @@ export function SellCTA() {
           </h2>
           <p className="sell-lede">
             If it&apos;s a 1980–1997 F-150, F-250 or F-350, we&apos;ll put it in front of people who are
-            looking for exactly that. Free. Already on Marketplace? We may have found it already.
+            looking for exactly that. Free. Already listed somewhere? We may have found it already.
           </p>
           <ul className="sell-bullets">
             <li><span className="mono">01</span> Tell us about the truck</li>

@@ -25,7 +25,7 @@ export function Hero({ listing }: Props) {
           <br /> FOUND <span className="hero-em">DAILY</span>.
         </h1>
         <p className="hero-p">
-          Every day we comb Facebook Marketplace for 1980–1997 Ford F-Series trucks — Bullnose,
+          Every day we hunt down 1980–1997 Ford F-Series trucks for sale — Bullnose,
           Bricknose, and the &apos;92–&apos;97s — and put them in one place you can actually filter:
           diesel or gas, 4×4 or 2WD, price, year, state. Find one you like, then deal with the
           seller directly.

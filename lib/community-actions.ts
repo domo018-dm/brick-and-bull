@@ -181,7 +181,7 @@ export async function commentOnListingAction(listingId: string, formData: FormDa
     if (!listing || listing.status === 'hidden') return { error: 'Listing not found.' }
     const { error } = await supabase.from('listing_comments').insert({ listing_id: listingId, user_id: viewer.id, body })
     if (error) return { error: error.message }
-    revalidatePath(`/marketplace/${listingId}`)
+    revalidatePath(`/truck/${listingId}`)
     return { success: true }
   } catch (e) {
     return fail(e)

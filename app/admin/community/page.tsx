@@ -13,7 +13,7 @@ type Target = keyof typeof TABLE
 function preview(type: Target, r: Row) {
   if (type === 'thread') return { title: String(r.title), body: String(r.body), href: `/community/t/${r.id}` }
   if (type === 'post') return { title: 'Reply', body: String(r.body), href: `/community/t/${r.thread_id}` }
-  if (type === 'listing_comment') return { title: 'Listing comment', body: String(r.body), href: `/marketplace/${r.listing_id}` }
+  if (type === 'listing_comment') return { title: 'Listing comment', body: String(r.body), href: `/truck/${r.listing_id}` }
   return { title: `${r.year} ${r.model}${r.nickname ? ` “${r.nickname}”` : ''}`, body: String(r.story ?? ''), href: null }
 }
 
@@ -94,7 +94,7 @@ export default async function AdminCommunity() {
       <h2 className="mono admin-form-section-title">Truck of the Week</h2>
       <p className="admin-page-sub mono" style={{ marginBottom: 16 }}>
         {current ? `Current pick set ${timeAgo(current.created_at)}${current.blurb ? ` — “${current.blurb}”` : ''}` : 'None picked yet'}.
-        Pick from member trucks below, or from a listing on the Marketplace admin page.
+        Pick from member trucks below, or from a listing on the Listings admin page.
       </p>
       <div className="admin-table-wrap" style={{ marginBottom: 48 }}>
         <table className="admin-table">

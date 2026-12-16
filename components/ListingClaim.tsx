@@ -11,7 +11,7 @@ export function ListingClaim({ listingId, label }: { listingId: string; label: s
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [err, setErr] = useState<string | null>(null)
 
-  // Cards link to /marketplace/<id>#claim to open the form directly
+  // Links to /truck/<id>#claim to open the form directly
   useEffect(() => {
     if (window.location.hash === '#claim') setOpen(true)
   }, [])

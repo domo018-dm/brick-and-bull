@@ -11,7 +11,7 @@ import { MarketplaceCard } from './MarketplaceCard'
 const SOURCE_OPTIONS = [
   { id: 'all', label: 'All' },
   { id: 'own', label: 'Our trucks' },
-  { id: 'ext', label: 'Found on Marketplace' },
+  { id: 'ext', label: 'Found by us' },
 ]
 
 const ERA_OPTIONS = [
@@ -226,7 +226,7 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
     )
   }
 
-  // Our own trucks first, then marketplace finds (stable sort keeps that order within ties)
+  // Our own trucks first, then daily finds (stable sort keeps that order within ties)
   const items = useMemo(
     () => [...initialTrucks.map(fromTruck), ...externalListings.map(fromListing)],
     [initialTrucks, externalListings],
@@ -350,9 +350,8 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
         </div>
         <div className="section-head-r">
           <p className="section-lede">
-            Every truck here is listed by its owner on Facebook Marketplace. We find them and sort
-            them; we don&apos;t inspect or sell them. Click through to see the full listing and
-            message the seller directly.
+            Every truck here is for sale by its owner. We find them and sort them; we don&apos;t
+            inspect or sell them. Open one for the details and message the seller directly.
           </p>
         </div>
       </header>
@@ -496,7 +495,7 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
         <span>
           <b>{trucks(filtered.length)}</b>
           {radiusOn ? <> within {radius} miles of {near!.label.replace(/^Your/, 'your')}</> : <> of {items.length} listed</>}
-          {hasOwn && extCount > 0 && <> · {extCount} found on Marketplace</>}
+          {hasOwn && extCount > 0 && <> · {extCount} found by us</>}
           {radiusOn && noLocation > 0 && <> · {noLocation} with no known location not shown</>}
         </span>
         <span className="mono">UPDATED {now}</span>
@@ -515,7 +514,7 @@ export function Inventory({ initialTrucks, externalListings = [] }: Props) {
         ))}
         {items.length === 0 && (
           <div className="empty">
-            The first finds land soon — the daily Marketplace search is running. Check back tomorrow.
+            The first finds land soon — the daily search is running. Check back tomorrow.
           </div>
         )}
         {items.length > 0 && filtered.length === 0 && (

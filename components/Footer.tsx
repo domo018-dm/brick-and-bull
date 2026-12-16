@@ -10,7 +10,7 @@ export function Footer() {
             </span>
           </a>
           <p className="footer-blurb">
-            A daily roundup of 1980–1997 Ford F-Series trucks for sale on Facebook Marketplace. We don&apos;t sell trucks — their owners do.
+            A daily roundup of 1980–1997 Ford F-Series trucks for sale. We find them; we don&apos;t sell them — their owners do.
           </p>
         </div>
         <div className="footer-cols">
@@ -40,7 +40,7 @@ export function Footer() {
       <div className="footer-bot">
         <span className="mono">© 2023–2026 BRICK &amp; BULL TRUCK CO., LLC</span>
         <span className="mono">PRIVACY · TERMS · CALIFORNIA NOTICE</span>
-        <span className="mono">LISTINGS BY PRIVATE SELLERS · NOT AFFILIATED WITH FACEBOOK OR FORD</span>
+        <span className="mono">LISTINGS BY PRIVATE SELLERS · NOT AFFILIATED WITH FORD</span>
       </div>
     </footer>
   )

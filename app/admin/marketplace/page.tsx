@@ -36,7 +36,7 @@ export default async function AdminMarketplace() {
     <div className="admin-page">
       <div className="admin-page-head">
         <div>
-          <h1 className="display admin-page-h1">Found on Marketplace</h1>
+          <h1 className="display admin-page-h1">Daily finds</h1>
           <p className="admin-page-sub mono">
             {listings.length} listings &nbsp;·&nbsp;
             {counts.active} active &nbsp;·&nbsp;

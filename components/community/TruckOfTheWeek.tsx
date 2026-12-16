@@ -11,10 +11,10 @@ export function TruckOfTheWeek({ featured }: { featured: Featured }) {
   const photo = isMember ? featured.truck.photo_url : featured.listing.photo_url
   const href = isMember
     ? `/members/${featured.truck.profiles?.display_name ?? ''}`
-    : `/marketplace/${featured.listing.id}`
+    : `/truck/${featured.listing.id}`
   const sub = isMember
     ? [featured.truck.nickname && `“${featured.truck.nickname}”`, featured.truck.engine, featured.truck.profiles && `owned by ${featured.truck.profiles.display_name}`].filter(Boolean).join(' · ')
-    : [fmtPrice(featured.listing.price), placeLabel(featured.listing), 'for sale on Marketplace'].join(' · ')
+    : [fmtPrice(featured.listing.price), placeLabel(featured.listing), 'for sale'].join(' · ')
   const text = featured.blurb ?? (isMember ? featured.truck.story : featured.listing.summary)
 
   return (

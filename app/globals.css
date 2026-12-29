@@ -884,8 +884,9 @@ a.tcard-mkt:hover .tcard-view .arr{transform:translateX(3px)}
 .sell-go p{margin:0;color:var(--fg-2);line-height:1.55}
 .lf{gap:8px}
 .lf-group{border:0;border-top:1px solid var(--line);margin:12px 0 0;padding:18px 0 0;display:flex;flex-direction:column;gap:14px;min-width:0}
-.lf-group legend{float:left;width:100%;padding:0;margin-bottom:14px;font-size:11px;letter-spacing:.1em;color:var(--fg)}
-.lf-group legend span{color:var(--muted);text-transform:none;letter-spacing:0}
+.lf-group legend{float:left;width:100%;padding:0;margin-bottom:14px;font-family:var(--display);font-weight:800;
+  font-size:26px;line-height:1;letter-spacing:.005em;text-transform:none;color:var(--fg)}
+.lf-group legend span{font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted);letter-spacing:0;margin-left:6px}
 .lf-group legend + *{clear:both}
 .lf-where{grid-template-columns:2fr 1fr 1fr}
 .lf-input{border:1px solid var(--line);background:transparent;padding:10px 12px;font:inherit;font-size:14px;color:var(--fg);border-radius:2px}

@@ -324,7 +324,7 @@ button{font-family:inherit;cursor:pointer}
 .sell-form-head{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .field{display:flex;flex-direction:column;gap:6px}
-.field-label{color:var(--muted);font-size:10.5px}
+.field-label{color:var(--fg-2);font-size:11px;font-weight:500}
 .field input,.field textarea{appearance:none;border:1px solid var(--line);background:var(--bg);
   padding:12px 14px;font-family:var(--body);font-size:15px;color:var(--fg);border-radius:1px;width:100%;
   transition:.12s;resize:vertical}

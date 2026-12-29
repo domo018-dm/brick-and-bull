@@ -6,7 +6,6 @@ import { lookupPlace } from './geo'
 import type { ExternalListing } from '@/types/listing'
 
 export const MAX_BATCH = 100
-const MAY_BE_SOLD_DAYS = 14
 const HIDE_DAYS = 30
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
 const PHOTO_CONCURRENCY = 5
@@ -32,7 +31,8 @@ export function checkIngestAuth(req: NextRequest): NextResponse | null {
 
 type ListingInput = Omit<
   ExternalListing,
-  'id' | 'photo_url' | 'first_seen_at' | 'last_seen_at' | 'status' | 'hidden_by_admin'
+  | 'id' | 'photo_url' | 'first_seen_at' | 'last_seen_at' | 'status' | 'hidden_by_admin'
+  | 'user_id' | 'photos' | 'videos' | 'miles' | 'description' | 'sold_at' | 'updated_at'   // owner listings only
 >
 
 type Parsed = { ok: true; value: ListingInput; photoSource: string | null; photoIssue: string | null } | { ok: false; reason: string }
@@ -414,29 +414,19 @@ export async function backfillPhotos(sourceIds?: string[]): Promise<BackfillResu
   return result
 }
 
+// Daily finds we haven't seen for HIDE_DAYS drop off the site. Owner listings
+// never expire on their own: the seller marks them sold or removes them.
 export async function expireListings(): Promise<{ may_be_sold: number; hidden: number }> {
-  const supabase = getAdminClient()
-  const day = 24 * 60 * 60 * 1000
-  const hideBefore = new Date(Date.now() - HIDE_DAYS * day).toISOString()
-  const soldBefore = new Date(Date.now() - MAY_BE_SOLD_DAYS * day).toISOString()
-
-  const hidden = await supabase
+  const hideBefore = new Date(Date.now() - HIDE_DAYS * 24 * 60 * 60 * 1000).toISOString()
+  const hidden = await getAdminClient()
     .from('external_listings')
     .update({ status: 'hidden' })
+    .eq('source', 'facebook')
     .neq('status', 'hidden')
     .lt('last_seen_at', hideBefore)
     .select('id')
   if (hidden.error) throw new Error(hidden.error.message)
-
-  const sold = await supabase
-    .from('external_listings')
-    .update({ status: 'may_be_sold' })
-    .eq('status', 'active')
-    .lt('last_seen_at', soldBefore)
-    .select('id')
-  if (sold.error) throw new Error(sold.error.message)
-
-  return { may_be_sold: sold.data.length, hidden: hidden.data.length }
+  return { may_be_sold: 0, hidden: hidden.data.length }   // may_be_sold kept for the job's response format
 }
 
 // All source_ids, plus the visible listings that still need a photo
@@ -449,6 +439,7 @@ export async function getKnownSourceIds(): Promise<{ source_ids: string[]; missi
     const { data, error } = await supabase
       .from('external_listings')
       .select('source_id, photo_url, status')
+      .eq('source', 'facebook')
       .order('source_id')
       .range(from, from + page - 1)
     if (error) throw new Error(error.message)

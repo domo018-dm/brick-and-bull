@@ -20,8 +20,8 @@ const STEPS = [
   {
     n: '04',
     t: 'KEEP IT FRESH',
-    body: 'If we haven\'t seen a listing for two weeks it gets a "May be sold" tag. After a month it drops off the site.',
-    proof: 'Sellers can ask us to remove theirs anytime.',
+    body: 'Trucks we find drop off the site once their listing has been gone for a month. Sellers who list here mark theirs sold themselves.',
+    proof: 'Anyone can list their truck here free.',
   },
 ]
 

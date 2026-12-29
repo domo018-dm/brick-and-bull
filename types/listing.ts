@@ -2,13 +2,13 @@ export type ListingFuel = 'diesel' | 'gas' | 'unknown'
 export type ListingDrive = '4x4' | '2wd' | 'unknown'
 export type ListingTitleStatus = 'clean' | 'rebuilt' | 'none' | 'unknown'
 export type ListingRuns = 'yes' | 'no' | 'unknown'
-export type ListingStatus = 'active' | 'may_be_sold' | 'hidden'
+export type ListingStatus = 'active' | 'hidden'
 
 export interface ExternalListing {
   id: string
-  source: 'facebook'
+  source: 'facebook' | 'owner'   // owner = listed by the seller on our site
   source_id: string
-  source_url: string
+  source_url: string | null
   year: number
   model: 'F-150' | 'F-250' | 'F-350'
   cab: string | null
@@ -30,10 +30,25 @@ export interface ExternalListing {
   last_seen_at: string
   status: ListingStatus
   hidden_by_admin: boolean
+  // Owner listings only
+  user_id: string | null
+  photos: string[]
+  videos: string[]          // YouTube video ids
+  miles: number | null
+  description: string | null
+  sold_at: string | null
+  updated_at: string | null
+}
+
+export interface ListingContact {
+  phone: string | null
+  texts_ok: boolean
+  email: string | null
+  url: string | null
 }
 
 // What list pages send to the browser: the seller's link stays on the details page
-export type ListingSummary = Omit<ExternalListing, 'source_url' | 'source_id'>
+export type ListingSummary = Omit<ExternalListing, 'source_url' | 'source_id' | 'description' | 'photos' | 'videos'>
 
 export interface ListingRequest {
   id: string

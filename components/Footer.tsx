@@ -24,7 +24,7 @@ export function Footer() {
           <div className="footer-col">
             <h4>Company</h4>
             <a href="/#process">How it works</a>
-            <a href="/#sell">List yours free</a>
+            <a href="/sell">List yours free</a>
           </div>
           <div className="footer-col">
             <h4>Resources</h4>

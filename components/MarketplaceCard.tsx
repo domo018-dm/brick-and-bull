@@ -14,7 +14,7 @@ export function MarketplaceCard({ listing: l, miles }: { listing: ListingSummary
 
   return (
     <a
-      className={`tcard tcard-mkt${l.status === 'may_be_sold' ? ' tcard-maybe-sold' : ''}`}
+      className="tcard tcard-mkt"
       href={`/truck/${l.id}`}
       aria-label={`${l.year} Ford ${l.model}, ${fmtPrice(l.price)}, ${placeLabel(l)}`}
     >
@@ -35,7 +35,7 @@ export function MarketplaceCard({ listing: l, miles }: { listing: ListingSummary
           </Hatched>
         )}
         <div className="tcard-era">{ERA_LABELS[era]}</div>
-        {l.status === 'may_be_sold' && <div className="mkt-maybe-sold">MAY BE SOLD</div>}
+        {l.source === 'owner' && <div className="owner-badge">LISTED BY OWNER</div>}
       </div>
       <div className="tcard-body">
         <div className="tcard-headrow">

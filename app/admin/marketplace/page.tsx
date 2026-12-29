@@ -28,7 +28,7 @@ export default async function AdminMarketplace() {
 
   const counts = {
     active:      listings.filter(l => l.status === 'active').length,
-    may_be_sold: listings.filter(l => l.status === 'may_be_sold').length,
+    owner: listings.filter(l => l.source === 'owner' && l.status !== 'hidden').length,
     hidden:      listings.filter(l => l.status === 'hidden').length,
   }
 
@@ -40,7 +40,7 @@ export default async function AdminMarketplace() {
           <p className="admin-page-sub mono">
             {listings.length} listings &nbsp;·&nbsp;
             {counts.active} active &nbsp;·&nbsp;
-            {counts.may_be_sold} may be sold &nbsp;·&nbsp;
+            {counts.owner} listed by owners &nbsp;·&nbsp;
             {counts.hidden} hidden
           </p>
         </div>
@@ -66,7 +66,7 @@ export default async function AdminMarketplace() {
                 </td>
                 <td>
                   {r.external_listings ? (
-                    <a href={r.external_listings.source_url} target="_blank" rel="noopener noreferrer">
+                    <a href={r.external_listings.source_url ?? `/truck/${r.listing_id}`} target="_blank" rel="noopener noreferrer">
                       {r.external_listings.year} {r.external_listings.model} ↗
                     </a>
                   ) : '—'}
@@ -137,7 +137,7 @@ export default async function AdminMarketplace() {
                   </div>
                 </td>
                 <td>
-                  <a href={l.source_url} target="_blank" rel="noopener noreferrer" className="admin-listing-title display">
+                  <a href={l.source_url ?? `/truck/${l.id}`} target="_blank" rel="noopener noreferrer" className="admin-listing-title display">
                     {l.year} {l.model} ↗
                   </a>
                   <div className="admin-listing-sub mono">{[l.engine, l.fuel, l.drive].filter(Boolean).join(' · ')}</div>

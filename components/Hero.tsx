@@ -32,7 +32,7 @@ export function Hero({ listing }: Props) {
         </p>
         <div className="hero-ctas">
           <a className="btn btn-primary" href="#inventory">Browse trucks <span className="arr">→</span></a>
-          <a className="btn btn-ghost" href="#sell">List yours free</a>
+          <a className="btn btn-ghost" href="/sell">List yours free</a>
         </div>
       </div>
       <div className="hero-r">

@@ -30,7 +30,7 @@ export function Nav() {
           <a href="/#inventory">Trucks</a>
           <a href="/community">Community</a>
           <a href="/#eras">The Eras</a>
-          <a href="/#sell">List Yours Free</a>
+          <a href="/sell">List Yours Free</a>
           <a href="/#contact">Contact</a>
         </div>
         <div className="nav-tools">

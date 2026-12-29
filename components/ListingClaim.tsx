@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 
 type Kind = 'remove' | 'claim'
 
-export function ListingClaim({ listingId, label }: { listingId: string; label: string }) {
+// report: trucks listed by their owners get a plain "report this listing" form instead
+export function ListingClaim({ listingId, label, report = false }: { listingId: string; label: string; report?: boolean }) {
   const [open, setOpen] = useState(false)
   const [kind, setKind] = useState<Kind>('remove')
   const [form, setForm] = useState({ name: '', contact: '', message: '', website: '' })
@@ -43,7 +44,7 @@ export function ListingClaim({ listingId, label }: { listingId: string; label: s
     return (
       <div className="claim-link-row" id="claim">
         <button className="claim-link" onClick={() => setOpen(true)}>
-          Is this your truck? Remove it, or list it here free →
+          {report ? 'Something wrong with this listing? Report it →' : 'Is this your truck? Remove it, or list it here free →'}
         </button>
       </div>
     )
@@ -56,7 +57,9 @@ export function ListingClaim({ listingId, label }: { listingId: string; label: s
           <span className="mono">RECEIVED</span>
           <h3 className="display">Thanks — we&apos;ve got it.</h3>
           <p>
-            {kind === 'remove'
+            {report
+              ? "We'll take a look, usually within one business day."
+              : kind === 'remove'
               ? "We'll take this listing down, usually within one business day."
               : "We'll reach out about listing your truck with us — free."}
           </p>
@@ -64,17 +67,17 @@ export function ListingClaim({ listingId, label }: { listingId: string; label: s
       ) : (
         <form className="sell-form claim-form" onSubmit={submit}>
           <div className="sell-form-head">
-            <span className="mono">IS THIS YOUR TRUCK?</span>
+            <span className="mono">{report ? 'REPORT THIS LISTING' : 'IS THIS YOUR TRUCK?'}</span>
             <span className="mono">{label}</span>
           </div>
-          <div className="filter-chips">
+          {!report && <div className="filter-chips">
             <button type="button" className={`chip ${kind === 'remove' ? 'is-on' : ''}`} onClick={() => setKind('remove')}>
               Remove this listing
             </button>
             <button type="button" className={`chip ${kind === 'claim' ? 'is-on' : ''}`} onClick={() => setKind('claim')}>
               List it here free
             </button>
-          </div>
+          </div>}
           <div className="field-row">
             <label className="field">
               <span className="field-label mono">Your name</span>
@@ -86,7 +89,7 @@ export function ListingClaim({ listingId, label }: { listingId: string; label: s
             </label>
           </div>
           <label className="field">
-            <span className="field-label mono">Anything else? (optional)</span>
+            <span className="field-label mono">{report ? 'What’s wrong? (scam, already sold, wrong info…)' : 'Anything else? (optional)'}</span>
             <textarea rows={3} maxLength={1000} value={form.message} onChange={update('message')} />
           </label>
           {/* Honeypot — hidden from people */}

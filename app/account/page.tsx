@@ -8,11 +8,13 @@ import { ProfileForm } from '@/components/community/ProfileForm'
 import { TruckForm } from '@/components/community/TruckForm'
 import { MemberTruckCard } from '@/components/community/MemberTruckCard'
 import { PostActions } from '@/components/community/PostActions'
+import { getOwnListings } from '@/lib/listings'
+import { fmtPrice } from '@/lib/listing-format'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Your account — Brick & Bull', robots: { index: false } }
 
-interface Props { searchParams: Promise<{ next?: string; error?: string; welcome?: string }> }
+interface Props { searchParams: Promise<{ next?: string; error?: string; welcome?: string; closed?: string }> }
 
 export default async function AccountPage({ searchParams }: Props) {
   const sp = await searchParams
@@ -40,7 +42,9 @@ export default async function AccountPage({ searchParams }: Props) {
   }
 
   const named = !!viewer.profile?.display_name
-  const trucks = named ? await getMemberTrucks({ userId: viewer.id }) : []
+  const [trucks, listings] = named
+    ? await Promise.all([getMemberTrucks({ userId: viewer.id }), getOwnListings(viewer.id)])
+    : [[], []]
 
   return (
     <PageShell>
@@ -56,6 +60,29 @@ export default async function AccountPage({ searchParams }: Props) {
 
         {named && (
           <>
+            <div className="cm-block">
+              <div className="kicker"><span className="kicker-rule" />TRUCKS YOU&apos;RE SELLING</div>
+              {sp.closed && <p className="mkt-note">Done — that listing is off the site.</p>}
+              {listings.length > 0 && (
+                <ul className="my-listings">
+                  {listings.map(l => (
+                    <li key={l.id} className={l.status === 'hidden' ? 'is-closed' : ''}>
+                      <span className="my-listing-name">{l.year} {l.model} · {fmtPrice(l.price)}</span>
+                      {l.status === 'hidden' ? (
+                        <span className="mono my-listing-state">{l.sold_at ? 'SOLD' : 'REMOVED'}</span>
+                      ) : (
+                        <span className="my-listing-links">
+                          <a href={`/truck/${l.id}`}>View</a>
+                          <a href={`/truck/${l.id}/edit`}>Edit</a>
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <a className="btn btn-primary" href="/sell">List a truck for sale <span className="arr">→</span></a>
+            </div>
+
             <div className="cm-block">
               <div className="kicker"><span className="kicker-rule" />YOUR TRUCKS</div>
               {trucks.length > 0 && (

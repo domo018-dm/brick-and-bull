@@ -35,7 +35,7 @@ export function Nav() {
         </div>
         <div className="nav-tools">
           <a className="ghost-btn nav-community" href="/community">COMMUNITY</a>
-          <a className="ghost-btn" href="/account">{member ? member.toUpperCase() : member === '' ? 'ACCOUNT' : 'SIGN IN'}</a>
+          <a className="ghost-btn nav-member" href="/account">{member ? member.toUpperCase() : member === '' ? 'ACCOUNT' : 'SIGN IN'}</a>
         </div>
       </div>
     </nav>

@@ -4,6 +4,7 @@ import type { Thread, Post, ListingComment, MemberTruck, Profile } from '@/types
 import type { ExternalListing } from '@/types/listing'
 
 import { BOARDS } from './boards'
+import { nameSlug } from './slug'
 export { BOARDS, boardById } from './boards'
 
 const AUTHOR = 'profiles(id, display_name)'
@@ -75,9 +76,14 @@ export async function getFlair(userIds: string[]): Promise<Record<string, string
   return flair
 }
 
+// By page address: /members/william-sans. Older links (/members/IDI_Dom,
+// /members/William%20Sans) turn into the same slug.
 export async function getProfileByName(name: string): Promise<Profile | null> {
-  if (!/^[A-Za-z0-9_-]{3,24}$/.test(name)) return null
-  const { data } = await db().from('profiles').select('*').ilike('display_name', name).maybeSingle()
+  let raw = name
+  try { raw = decodeURIComponent(name) } catch { /* use as is */ }
+  const slug = nameSlug(raw)
+  if (!slug || slug.length > 40) return null
+  const { data } = await db().from('profiles').select('*').eq('slug', slug).maybeSingle()
   return (data as Profile) ?? null
 }
 

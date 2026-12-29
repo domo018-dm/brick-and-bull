@@ -1,3 +1,4 @@
+import { memberHref } from '@/lib/slug'
 import Image from 'next/image'
 import type { MemberTruck } from '@/types/community'
 import { Hatched } from '../Hatched'
@@ -28,7 +29,7 @@ export function MemberTruckCard({ truck: t, showOwner = true }: { truck: MemberT
         {showOwner && t.profiles && (
           <div className="tcard-foot">
             <span className="mono tcard-id">OWNED BY</span>
-            <a className="tcard-view" href={`/members/${t.profiles.display_name}`}>{t.profiles.display_name} <span className="arr">→</span></a>
+            <a className="tcard-view" href={memberHref(t.profiles.display_name)}>{t.profiles.display_name} <span className="arr">→</span></a>
           </div>
         )}
       </div>

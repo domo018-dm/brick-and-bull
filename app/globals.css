@@ -917,3 +917,5 @@ a.tcard-mkt:hover .tcard-view .arr{transform:translateX(3px)}
   .contact-big{font-size:26px}
 }
 .sell-go .sell-form-head{align-self:stretch}
+.nav-member{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width: 720px){ .nav-member{max-width:120px} }

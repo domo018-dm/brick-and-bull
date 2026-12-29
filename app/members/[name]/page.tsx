@@ -1,4 +1,5 @@
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
+import { nameSlug } from '@/lib/slug'
 import type { Metadata } from 'next'
 import { getProfileByName, getMemberTrucks, getMemberActivity, timeAgo } from '@/lib/community'
 import { PageShell } from '@/components/community/PageShell'
@@ -16,8 +17,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function MemberPage({ params }: Props) {
-  const profile = await getProfileByName((await params).name)
+  const { name } = await params
+  const profile = await getProfileByName(name)
   if (!profile?.display_name) notFound()
+  // One address per member: old-style links forward to /members/<slug>
+  if (name !== nameSlug(profile.display_name)) permanentRedirect(`/members/${nameSlug(profile.display_name)}`)
   const [trucks, activity] = await Promise.all([
     getMemberTrucks({ userId: profile.id }),
     getMemberActivity(profile.id),

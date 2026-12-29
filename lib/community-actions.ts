@@ -7,6 +7,7 @@ import { getServerSupabase, getViewer, requireMember } from './auth'
 import { uploadToCloudinary } from './cloudinary'
 import { isUuid } from './community'
 import { BOARDS } from './boards'
+import { memberHref, normalizeName, isValidName, NAME_HELP } from './slug'
 import type { ReportTarget } from '@/types/community'
 
 type Result = { error: string } | { success: true }
@@ -59,9 +60,9 @@ export async function saveProfileAction(formData: FormData): Promise<Result> {
   try {
     const viewer = await getViewer()
     if (!viewer) return { error: 'Sign in first.' }
-    const display_name = text(formData, 'display_name', 24)
-    if (!/^[A-Za-z0-9_-]{3,24}$/.test(display_name)) {
-      return { error: 'Display name: 3–24 letters, numbers, - or _ (no spaces).' }
+    const display_name = normalizeName(text(formData, 'display_name', 60))
+    if (!isValidName(display_name)) {
+      return { error: `Display name: ${NAME_HELP}.` }
     }
     const stateRaw = text(formData, 'state', 2).toUpperCase()
     const state = /^[A-Z]{2}$/.test(stateRaw) ? stateRaw : null
@@ -71,7 +72,7 @@ export async function saveProfileAction(formData: FormData): Promise<Result> {
       .from('profiles')
       .upsert({ id: viewer.id, display_name, state, bio }, { onConflict: 'id' })
     if (error) {
-      if (error.code === '23505') return { error: 'That display name is taken.' }
+      if (error.code === '23505') return { error: 'That display name (or one too close to it) is taken.' }
       return { error: error.message }
     }
     revalidatePath('/account')
@@ -109,7 +110,7 @@ export async function addTruckAction(formData: FormData): Promise<Result> {
     })
     if (error) return { error: error.message }
     revalidatePath('/account')
-    revalidatePath(`/members/${viewer.profile.display_name}`)
+    revalidatePath(memberHref(viewer.profile.display_name))
     revalidatePath('/community')
     return { success: true }
   } catch (e) {

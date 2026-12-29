@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { NAME_HELP } from '@/lib/slug'
 import { saveProfileAction } from '@/lib/community-actions'
 import type { Profile } from '@/types/community'
 
@@ -31,8 +32,8 @@ export function ProfileForm({ profile, next }: { profile: Profile | null; next?:
       <div className="field-row">
         <label className="field">
           <span className="field-label mono">Display name</span>
-          <input name="display_name" required minLength={3} maxLength={24} pattern="[A-Za-z0-9_\-]{3,24}"
-            defaultValue={profile?.display_name ?? ''} placeholder="IDI_Dave" />
+          <input name="display_name" required minLength={3} maxLength={24} title={NAME_HELP}
+            defaultValue={profile?.display_name ?? ''} placeholder="Dave Miller" autoComplete="nickname" />
         </label>
         <label className="field">
           <span className="field-label mono">State (optional)</span>

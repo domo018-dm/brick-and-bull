@@ -10,6 +10,7 @@ import { MemberTruckCard } from '@/components/community/MemberTruckCard'
 import { PostActions } from '@/components/community/PostActions'
 import { getOwnListings } from '@/lib/listings'
 import { fmtPrice } from '@/lib/listing-format'
+import { memberHref } from '@/lib/slug'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Your account — Brick & Bull', robots: { index: false } }
@@ -98,7 +99,7 @@ export default async function AccountPage({ searchParams }: Props) {
               <TruckForm />
             </div>
             <p className="mono cm-time">
-              Your public page: <a className="cm-inline-link" href={`/members/${viewer.profile!.display_name}`}>/members/{viewer.profile!.display_name}</a>
+              Your public page: <a className="cm-inline-link" href={memberHref(viewer.profile!.display_name!)}>{memberHref(viewer.profile!.display_name!)}</a>
             </p>
           </>
         )}

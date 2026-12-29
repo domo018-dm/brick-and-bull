@@ -1,3 +1,4 @@
+import { memberHref } from '@/lib/slug'
 import Image from 'next/image'
 import type { Featured } from '@/lib/community'
 import { fmtPrice, placeLabel } from '@/lib/listing-format'
@@ -10,7 +11,7 @@ export function TruckOfTheWeek({ featured }: { featured: Featured }) {
   const model = isMember ? featured.truck.model : featured.listing.model
   const photo = isMember ? featured.truck.photo_url : featured.listing.photo_url
   const href = isMember
-    ? `/members/${featured.truck.profiles?.display_name ?? ''}`
+    ? memberHref(featured.truck.profiles?.display_name ?? '')
     : `/truck/${featured.listing.id}`
   const sub = isMember
     ? [featured.truck.nickname && `“${featured.truck.nickname}”`, featured.truck.engine, featured.truck.profiles && `owned by ${featured.truck.profiles.display_name}`].filter(Boolean).join(' · ')

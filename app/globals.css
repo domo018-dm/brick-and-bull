@@ -916,3 +916,4 @@ a.tcard-mkt:hover .tcard-view .arr{transform:translateX(3px)}
   .lf-where .field:first-child{grid-column:1 / -1}
   .contact-big{font-size:26px}
 }
+.sell-go .sell-form-head{align-self:stretch}
